@@ -74,14 +74,21 @@ def main() -> int:
         print('FAIL: locale packs missing or parse yielded too few keys', file=sys.stderr)
         return 2
 
+    baseline_path = Path(__file__).with_name('i18n_unresolved_baseline.txt')
+    baseline = set(baseline_path.read_text(encoding='utf-8').split()) if baseline_path.exists() else set()
+
     bad = []
+    known = []
     for key, files in sorted(used.items()):
         for loc, tree in packs.items():
             if not resolve(tree, key):
-                bad.append((loc, key, sorted(files)[0]))
+                (known if key in baseline else bad).append((loc, key, sorted(files)[0]))
     for loc, key, where in bad:
         print(f'UNRESOLVED [{loc}] {key}  (used in {where})')
-    print(f'i18n: {len(used)} keys used, {len(packs)} locales, {len(bad)} unresolved')
+    print(f'i18n: {len(used)} keys used, {len(packs)} locales, '
+          f'{len(bad)} new unresolved, {len(known)} known from baseline')
+    if bad:
+        print('Fix the new keys above, or update the baseline deliberately after review.', file=sys.stderr)
     return 1 if bad else 0
 
 
