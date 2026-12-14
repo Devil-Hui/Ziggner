@@ -18,6 +18,15 @@ export default [
       'no-restricted-imports': ['error', {
         paths: [{ name: 'react-virtuoso', message: 'Virtuoso 在 React 19 下不渲染，勿回退。' }],
       }],
+      // 界面文案必须走 i18n。历史上 9 个提交（0fc3437 / e34042f / 1eeeaf7 …）
+      // 都是漏翻译或 key 写错导致的返工，规则化后这类改动会被 CI 直接拦下。
+      // 语言名标签也走 t()（两种语言包里都写「中文 (CN)」），因此无例外。
+      'no-restricted-syntax': ['error',
+        {
+          selector: 'JSXText[value=/[一-鿿]/]',
+          message: '界面文案必须用 t() 走 i18n，不要硬编码中文。',
+        },
+      ],
       'no-undef': 'off',
       'no-unused-vars': 'off',
       '@typescript-eslint/no-explicit-any': 'off',

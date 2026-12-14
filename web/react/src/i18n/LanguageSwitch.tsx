@@ -47,7 +47,7 @@ export default function LanguageSwitch({ position = 'header' }: LanguageSwitchPr
         onClick={() => setLang('zh-CN')}
         style={btnColor ? { color: btnColor, borderColor: btnColor } : undefined}
       >
-        中文
+        {lang === 'en-US' ? '中文 (CN)' : '中文'}
       </Btn>
     </Wrapper>
   )

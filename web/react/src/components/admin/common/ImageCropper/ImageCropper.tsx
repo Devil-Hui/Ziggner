@@ -393,7 +393,7 @@ export default function ImageCropper({
         </S.CanvasContainer>
         {loadError && (
           <div style={{ color: '#e74c3c', fontSize: 13, padding: '8px 16px', textAlign: 'center' }}>
-            图片加载失败，无法裁剪。请关闭后重新选择，或换一张图片。
+            {t('admin.imageCropper.loadFailed')}
           </div>
         )}
         <S.Actions>

@@ -2269,6 +2269,52 @@ const zhCN = {
     message: '您的权限或登录状态已变更，请重新登录以继续操作。',
     loginAgain: '重新登录',
   },
+  i18nMigration: {
+    admin: {
+      imageCropper: {
+        loadFailed: '图片加载失败，无法裁剪。请关闭后重新选择，或换一张图片。',
+      },
+      media: {
+        imageUploadHint: '支持 JPG / PNG / WebP，最大 10MB（自动压缩）',
+        videoUploadHint: '支持 MP4 / WebM / MOV，最大 200MB，仅提取头帧预览',
+      },
+      taskCenter: {
+        viewAllTasks: '查看全部任务 →',
+      },
+    },
+    common: {
+      confirmAdd: '确认添加',
+      errorState: {
+        message: '请检查网络连接后重试',
+        title: '加载失败',
+      },
+      imageLoadFailed: '图片加载失败',
+      language: {
+        zh: '中文 (CN)',
+        zhShort: '中文',
+      },
+      pagination: {
+        pageSize: '条 · ',
+        perPage: '/页',
+        total: '共',
+      },
+      reload: '重新加载',
+      retry: '重试',
+    },
+    store: {
+      chat: {
+        cartShare: '🛒 购物车分享',
+        consultProduct: '咨询商品',
+        delivered: '已送达',
+        read: '已读',
+        relatedOrder: '关联订单',
+        sendToAgent: '发给客服',
+        sending: '发送中…',
+        viewOrder: '查看订单',
+        viewProduct: '查看商品',
+      },
+    },
+  },
 }
 
 export default zhCN

@@ -179,7 +179,7 @@ const taskLabel = (t: (k: string) => string, type: string): string => {
 }
 
 export function TaskCenter() {
-  const { t: translate } = useTranslation()
+  const { t: translate, t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [tasks, setTasks] = useState<TaskItem[]>([])
   const navigate = useNavigate()
@@ -243,7 +243,7 @@ export function TaskCenter() {
             )}
           </List>
           <Footer onClick={() => { setOpen(false); navigate('/admin/tasks') }}>
-            查看全部任务 →
+            {t('admin.taskCenter.viewAllTasks')}
           </Footer>
         </Panel>
       )}

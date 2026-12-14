@@ -159,7 +159,7 @@ export default function Header() {
   const navigate = useNavigate()
   const { count } = useCart()
   const { isLoggedIn, logout } = useUser()
-  const { setLang } = useTranslation()
+  const { t, setLang } = useTranslation()
   const [showLangMenu, setShowLangMenu] = useState(false)
   const [badgeBump, setBadgeBump] = useState(false)
   const [cartForceOpen, setCartForceOpen] = useState(false)
@@ -214,7 +214,7 @@ export default function Header() {
           </DropButton>
           <LangMenu $show={showLangMenu}>
             <DropdownItem onClick={() => { setLang('en-US'); setShowLangMenu(false) }}>English (EN)</DropdownItem>
-            <DropdownItem onClick={() => { setLang('zh-CN'); setShowLangMenu(false) }}>中文 (CN)</DropdownItem>
+            <DropdownItem onClick={() => { setLang('zh-CN'); setShowLangMenu(false) }}>{t('common.language.zh')}</DropdownItem>
             <DropdownItem onClick={() => setShowLangMenu(false)}>Français (FR)</DropdownItem>
           </LangMenu>
         </Dropdown>

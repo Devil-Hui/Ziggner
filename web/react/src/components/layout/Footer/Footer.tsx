@@ -155,7 +155,7 @@ export default function Footer() {
               <Link onClick={() => setShowLang((v) => !v)}>{t('store.footer.language')}: {lang === 'zh-CN' ? '中文' : 'EN'}</Link>
               <Menu $show={showLang}>
                 <MenuItem $active={lang === 'en-US'} onClick={() => { setLang('en-US'); setShowLang(false) }}>English (EN)</MenuItem>
-                <MenuItem $active={lang === 'zh-CN'} onClick={() => { setLang('zh-CN'); setShowLang(false) }}>中文 (CN)</MenuItem>
+                <MenuItem $active={lang === 'zh-CN'} onClick={() => { setLang('zh-CN'); setShowLang(false) }}>{t('common.language.zh')}</MenuItem>
               </Menu>
             </DropWrap>
             <DropWrap ref={curRef}>

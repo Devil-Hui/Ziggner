@@ -5,6 +5,7 @@ import { Color, Radius, Spacing, FontSize } from '../../../theme/tokens'
 import { useCurrency } from '../../../store/CurrencyContext'
 import { resolveMediaUrl } from '../../../utils/mediaUrl'
 
+import { useTranslation } from '../../../i18n'
 // ── Types ──
 
 export type OrderStatus =
@@ -219,8 +220,8 @@ const SkeletonCard = () => (
       </Info>
     </Body>
     <Actions>
-      <ActionBtn disabled style={{ color: Color.border.dark }}>查看商品</ActionBtn>
-      <ActionBtn disabled style={{ color: Color.border.dark }}>查看订单</ActionBtn>
+      <ActionBtn disabled style={{ color: Color.border.dark }}>View product</ActionBtn>
+      <ActionBtn disabled style={{ color: Color.border.dark }}>View order</ActionBtn>
     </Actions>
   </Card>
 )
@@ -238,7 +239,9 @@ const BrokenImageIcon = () => (
 
 // ── Component ──
 
-export default function ProductCard({ product, loading = false, imageError = false }: ProductCardProps) {
+export default function ProductCard({
+  product, loading = false, imageError = false }: ProductCardProps) {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { format } = useCurrency()
   const statusCfg = product.order_status ? (STATUS_CONFIG[product.order_status] ?? DEFAULT_STATUS) : null
@@ -255,7 +258,7 @@ export default function ProductCard({ product, loading = false, imageError = fal
           {displayImgErr ? (
             <BrokenImgPlaceholder>
               <BrokenImageIcon />
-              图片加载失败
+              {t('common.imageLoadFailed')}
             </BrokenImgPlaceholder>
           ) : (
             <ThumbImg
@@ -280,14 +283,14 @@ export default function ProductCard({ product, loading = false, imageError = fal
       </Body>
       <Actions>
         <ActionBtn $primary onClick={() => navigate(`/product/${product.id}`)}>
-          查看商品
+          {t('store.chat.viewProduct')}
         </ActionBtn>
         <ActionBtn onClick={() => {
           if (product.order_no) {
             navigate(`/order/${product.order_no}`)
           }
         }}>
-          查看订单
+          {t('store.chat.viewOrder')}
         </ActionBtn>
       </Actions>
     </Card>

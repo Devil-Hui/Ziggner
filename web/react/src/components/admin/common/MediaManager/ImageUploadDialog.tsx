@@ -139,7 +139,7 @@ export default function ImageUploadDialog({ open, file, isFirst = true, onClose,
                 <>
                   <div>{t('admin.mediaManager.clickOrDrag')}</div>
                   <div style={{ fontSize: 12, marginTop: 8 }}>
-                    支持 JPG / PNG / WebP，最大 10MB（自动压缩）
+                    {t('admin.media.imageUploadHint')}
                   </div>
                 </>
               )}

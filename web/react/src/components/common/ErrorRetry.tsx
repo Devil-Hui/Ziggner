@@ -1,6 +1,7 @@
 import styled from 'styled-components';
 import { Color, Radius, Spacing, FontSize, Transition } from '../../theme/tokens';
 
+import { useTranslation } from '../../i18n'
 const Container = styled.div`
   display: flex;
   flex-direction: column;
@@ -64,12 +65,13 @@ export default function ErrorRetry({
   detail,
   onRetry,
 }: ErrorRetryProps) {
+  const { t } = useTranslation()
   return (
     <Container>
       <Icon>!</Icon>
       <Message>{message}</Message>
       {detail && <Detail>{detail}</Detail>}
-      {onRetry && <RetryButton onClick={onRetry}>重试</RetryButton>}
+      {onRetry && <RetryButton onClick={onRetry}>{t('common.retry')}</RetryButton>}
     </Container>
   );
 }

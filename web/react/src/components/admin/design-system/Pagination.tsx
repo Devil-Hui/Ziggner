@@ -8,6 +8,7 @@
 import styled from 'styled-components'
 import { Component } from '@/theme'
 
+import { useTranslation } from '@/i18n'
 const Bar = styled.nav`
   display: flex;
   align-items: center;
@@ -68,6 +69,7 @@ export interface PaginationProps {
 }
 
 export function Pagination({ page, pageCount, onChange, total, pageSize }: PaginationProps) {
+  const { t } = useTranslation()
   if (pageCount <= 1 && !total) return null
   const pages = buildPages(page, pageCount)
   return (
@@ -94,7 +96,7 @@ export function Pagination({ page, pageCount, onChange, total, pageSize }: Pagin
       </Btn>
       {total != null && pageSize != null && (
         <Info>
-          共 {total} 条 · {pageSize}/页
+          {t('common.pagination.total')} {total} {t('common.pagination.pageSize')}{pageSize}{t('common.pagination.perPage')}
         </Info>
       )}
     </Bar>

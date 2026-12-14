@@ -1,3 +1,4 @@
+import { useTranslation } from '../../i18n'
 import React from 'react';
 import styled from 'styled-components';
 import { Color } from '../../theme/tokens';
@@ -59,16 +60,19 @@ interface ErrorStateProps {
 }
 
 const ErrorState: React.FC<ErrorStateProps> = ({
-  title = '加载失败',
-  message = '请检查网络连接后重试',
+  title,
+  message,
   onRetry,
-}) => (
+}) => {
+  const { t } = useTranslation()
+  return (
   <Wrapper>
     <Icon>&#9888;</Icon>
-    <Title>{title}</Title>
-    <Message>{message}</Message>
-    {onRetry && <RetryButton onClick={onRetry}>重新加载</RetryButton>}
+    <Title>{title ?? t('common.errorState.title')}</Title>
+    <Message>{message ?? t('common.errorState.message')}</Message>
+    {onRetry && <RetryButton onClick={onRetry}>{t('common.reload')}</RetryButton>}
   </Wrapper>
-);
+  )
+}
 
 export default ErrorState;

@@ -2267,6 +2267,52 @@ const en = {
     message: 'Your permissions or sign-in status has changed. Please sign in again to continue.',
     loginAgain: 'Sign in again',
   },
+  i18nMigration: {
+    admin: {
+      imageCropper: {
+        loadFailed: 'Image failed to load and cannot be cropped. Close and choose again, or use another image.',
+      },
+      media: {
+        imageUploadHint: 'Supports JPG / PNG / WebP, up to 10MB (auto-compressed)',
+        videoUploadHint: 'Supports MP4 / WebM / MOV, up to 200MB; only the first frame is extracted for preview',
+      },
+      taskCenter: {
+        viewAllTasks: 'View all tasks →',
+      },
+    },
+    common: {
+      confirmAdd: 'Confirm add',
+      errorState: {
+        message: 'Check your network connection and try again',
+        title: 'Loading failed',
+      },
+      imageLoadFailed: 'Image failed to load',
+      language: {
+        zh: '中文 (CN)',
+        zhShort: '中文',
+      },
+      pagination: {
+        pageSize: 'items · ',
+        perPage: 'per page',
+        total: 'Total',
+      },
+      reload: 'Reload',
+      retry: 'Retry',
+    },
+    store: {
+      chat: {
+        cartShare: '🛒 Cart share',
+        consultProduct: 'Ask about this product',
+        delivered: 'Delivered',
+        read: 'Read',
+        relatedOrder: 'Related order',
+        sendToAgent: 'Send to agent',
+        sending: 'Sending…',
+        viewOrder: 'View order',
+        viewProduct: 'View product',
+      },
+    },
+  },
 }
 
 export default en
