@@ -13,7 +13,7 @@ import { publicAPI, type PublicSPUDetail, type PublicSKU } from '../../api/publi
 import { reviewAPI, type ReviewItem } from '../../api/review'
 import { Color, Radius, Shadow, Type, FontSize, Transition } from '../../theme/tokens'
 import { addProductToCart } from './productCartAction'
-import { resolveMediaUrl } from '../../api/chat'
+import { resolveMediaUrl } from '../../utils/mediaUrl'
 
 /**
  * 商品详情页 — SHEIN 三栏规范

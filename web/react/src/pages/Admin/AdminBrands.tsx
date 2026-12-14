@@ -8,7 +8,7 @@ import { SmartDataTable, Button, ConfirmDialog, FormDialog, StatusBadge } from '
 import type { SmartColumn } from '../../components/admin/design-system';
 import { adminAPI } from '../../api/admin';
 import { postWithProgress } from '../../api/request';
-import { resolveMediaUrl } from '../../api/chat';
+import { resolveMediaUrl } from '../../utils/mediaUrl';
 import { compressImage } from '../../utils/imageCompression';
 import Upload from '../../components/admin/common/Upload';
 import { useDebounceSubmit } from '../../hooks/useDebounceSubmit';

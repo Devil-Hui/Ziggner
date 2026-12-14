@@ -13,16 +13,8 @@ import { useTranslation } from '../../i18n'
 import { useAdminAuth } from '../../store/AdminAuthContext'
 import { ChatBubble, SystemBubbleMessage, TypingIndicator } from '../../components/business/ChatBubble'
 import type { ProductSnapshot, CartItem, ProductCardData } from '../../components/business/ChatBubble'
-import {
-  chatAPI,
-  adminChatAPI,
-  type ConversationSummary,
-  type ConversationDetail,
-  type ChatMessage,
-  type ProductSearchResult,
-  mergeWsMessage,
-  resolveMediaUrl,
-} from '../../api/chat'
+import { chatAPI, adminChatAPI, type ConversationSummary, type ConversationDetail, type ChatMessage, type ProductSearchResult, mergeWsMessage } from '../../api/chat'
+import { resolveMediaUrl } from '../../utils/mediaUrl'
 import { compressImage } from '../../utils/imageCompression'
 import { useDebounce } from '../../hooks/useDebounce'
 import { CONFIG } from '../../config/constants'

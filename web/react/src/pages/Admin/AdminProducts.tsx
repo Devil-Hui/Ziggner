@@ -22,7 +22,7 @@ import type { SmartColumn, BulkAction } from '../../components/admin/design-syst
 import { productTone, type ProductStatus } from '../../theme/business'
 import { useUrlState } from '../../hooks/useUrlState'
 import { formatDateTime } from '../../utils/helpers'
-import { resolveMediaUrl } from '../../api/chat'
+import { resolveMediaUrl } from '../../utils/mediaUrl'
 
 /* ── 布局 ── */
 const PageHeader = styled.div`

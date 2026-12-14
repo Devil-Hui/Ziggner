@@ -8,14 +8,8 @@ import { useTranslation } from '../../i18n'
 import { Color, Radius, Shadow, Spacing, FontSize, Transition } from '../../theme/tokens'
 import { ChatBubble, SystemBubbleMessage, TypingIndicator } from '../../components/business/ChatBubble'
 import type { ProductSnapshot, ProductCardData, CartItem } from '../../components/business/ChatBubble'
-import {
-  chatAPI,
-  type ConversationSummary,
-  type ConversationDetail,
-  type ChatMessage,
-  mergeWsMessage,
-  resolveMediaUrl,
-} from '../../api/chat'
+import { chatAPI, type ConversationSummary, type ConversationDetail, type ChatMessage, mergeWsMessage } from '../../api/chat'
+import { resolveMediaUrl } from '../../utils/mediaUrl'
 import { CONFIG } from '../../config/constants'
 
 // ── WebSocket connection states ──

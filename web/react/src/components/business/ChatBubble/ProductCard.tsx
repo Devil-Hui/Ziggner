@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import styled, { keyframes } from 'styled-components'
 import { Color, Radius, Spacing, FontSize } from '../../../theme/tokens'
 import { useCurrency } from '../../../store/CurrencyContext'
-import { resolveMediaUrl } from '../../../api/chat'
+import { resolveMediaUrl } from '../../../utils/mediaUrl'
 
 // ── Types ──
 

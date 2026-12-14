@@ -6,7 +6,7 @@ import { useRef } from 'react'
 import * as S from './MediaManager.styles'
 import type { StagedMediaItem } from '../../../../utils/mediaStaging'
 import type { ProductMediaItem } from '../../../../api/admin'
-import { resolveMediaUrl } from '../../../../api/chat'
+import { resolveMediaUrl } from '../../../../utils/mediaUrl'
 import { useTranslation } from '@/i18n'
 
 interface Props {

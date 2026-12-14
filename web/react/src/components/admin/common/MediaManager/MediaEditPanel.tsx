@@ -4,7 +4,7 @@
 import { useState } from 'react'
 import * as S from './MediaManager.styles'
 import type { MediaEditPanelProps } from './MediaManager.types'
-import { resolveMediaUrl } from '../../../../api/chat'
+import { resolveMediaUrl } from '../../../../utils/mediaUrl'
 import { useTranslation } from '@/i18n'
 
 export default function MediaEditPanel({ media, onSave, onClose }: MediaEditPanelProps) {

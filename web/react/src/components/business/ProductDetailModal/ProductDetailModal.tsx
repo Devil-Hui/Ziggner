@@ -7,7 +7,7 @@ import { useUser } from '../../../store/UserContext'
 import { useCurrency } from '../../../store/CurrencyContext'
 import { Color, Radius, Shadow, FontSize, Transition, Type } from '../../../theme/tokens'
 import { zIndex } from '../../../styles/zIndex'
-import { resolveMediaUrl } from '../../../api/chat'
+import { resolveMediaUrl } from '../../../utils/mediaUrl'
 
 export interface ProductDetailModalProps {
   productId: number | null

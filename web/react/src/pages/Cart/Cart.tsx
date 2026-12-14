@@ -7,7 +7,7 @@ import { useCurrency } from '../../store/CurrencyContext'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from '../../i18n'
 import { Color, Radius, Shadow, Layout } from '../../theme/tokens'
-import { resolveMediaUrl } from '../../api/chat'
+import { resolveMediaUrl } from '../../utils/mediaUrl'
 
 // 图片加载失败时的内联 SVG 占位图（data URI，不依赖静态资源）
 const PLACEHOLDER_IMG =

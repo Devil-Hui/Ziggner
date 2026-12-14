@@ -9,7 +9,8 @@ import ErrorRetry from '../../components/admin/common/ErrorRetry';
 import { StatusBadge, type StatusBadgeProps } from '../../components/admin/design-system';
 import { StepBar, StepNode } from '../../components/admin/common';
 import { adminAPI } from '../../api/admin';
-import { adminChatAPI, resolveMediaUrl, type ConversationSummary } from '../../api/chat';
+import { adminChatAPI, type ConversationSummary } from '../../api/chat'
+import { resolveMediaUrl } from '../../utils/mediaUrl';
 import { useAdminAuth } from '../../store/AdminAuthContext';
 import { useTranslation } from '../../i18n';
 import { formatDateTime } from '../../utils/helpers';

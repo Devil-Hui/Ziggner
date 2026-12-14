@@ -1,7 +1,7 @@
 import type { PublicSKU, PublicSPUDetail } from '../api/public'
 import { showMiniCartToast } from '../components/common/MiniCartToast'
 import { openCartDropdown } from './cartEvents'
-import { resolveMediaUrl } from '../api/chat'
+import { resolveMediaUrl } from './mediaUrl'
 
 type AddItemFn = (
   skuId: number,

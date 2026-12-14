@@ -4,7 +4,7 @@ import { Color, Radius, Spacing, FontSize } from '../../../theme/tokens'
 import { useCurrency } from '../../../store/CurrencyContext'
 import ProductCard from './ProductCard'
 import type { ProductCardData } from './ProductCard'
-import { resolveMediaUrl } from '../../../api/chat'
+import { resolveMediaUrl } from '../../../utils/mediaUrl'
 
 // ── Types ──
 

@@ -5,7 +5,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { publicAPI, type PublicSPU, type PublicCategory, type PromoTag } from '../api/public';
-import { resolveMediaUrl } from '../api/chat';
+import { resolveMediaUrl } from '../utils/mediaUrl';
 
 // ── 类型 ──────────────────────────────────────────────────────
 
