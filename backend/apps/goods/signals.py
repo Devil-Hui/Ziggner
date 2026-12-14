@@ -72,7 +72,6 @@ def sync_main_image_on_media_active(sender, instance, **kwargs):
 # ── AdminGroupMember 信号：审核组成员身份 → RBAC 全局角色 ──
 #
 # 审核组（业务分组）与全局角色是两个概念，但组员身份天然蕴含管理权限。
-# 这里做单向派生：组成员变动 → 重算该用户的 admin_leader / admin_member 角色。
 # 反向不成立 —— 手工授予的角色不会凭空造出组成员身份。
 
 _GROUP_ROLE_MAP = {

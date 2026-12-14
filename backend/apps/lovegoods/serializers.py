@@ -16,7 +16,6 @@ class FavoriteSerializer(serializers.ModelSerializer):
         if isinstance(obj, dict):
             return obj.get('min_price')
         # 列表路径应走 FavoriteService（已 prefetch + 缓存 dict）。
-        # 这里只做兼容：遍历已缓存的 related manager，避免再 filter 绕过 prefetch。
         skus = [
             s for s in obj.spu.skus.all()
             if s.shelf_status == 'on' and s.stock > 0
