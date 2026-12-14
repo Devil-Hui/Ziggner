@@ -152,6 +152,8 @@ jobs:
       - name: Lint (eslint)
         working-directory: web/react
         run: npm run lint
+      - name: i18n key coverage
+        run: python backend/scripts/check_i18n_keys.py .
       - name: Type check (tsc)
         working-directory: web/react
         run: npx tsc --noEmit -p tsconfig.json
