@@ -415,6 +415,8 @@ const zhCN = {
       unitPrice: '单价（元）',
       decreaseStock: '减少库存',
       increaseStock: '增加库存',
+      priceRequired: '价格为必填项',
+      specGroup: '规格组 {index}',
     },
 
     categories: {
@@ -504,6 +506,7 @@ const zhCN = {
       confirmDelete: '确定删除',
       uploadFailed: '上传失败',
       logoUploadPlaceholder: '拖拽 Logo 至此或点击上传',
+      logoLabel: 'Logo 地址',
     },
     tags: {
       title: '标签管理',

@@ -417,6 +417,8 @@ const en = {
       unitPrice: 'Unit Price (CNY)',
       decreaseStock: 'Decrease stock',
       increaseStock: 'Increase stock',
+      priceRequired: 'Price is required',
+      specGroup: 'Spec group {index}',
     },
 
     categories: {
@@ -506,6 +508,7 @@ const en = {
       confirmDelete: 'Confirm Delete',
       uploadFailed: 'Upload failed',
       logoUploadPlaceholder: 'Drag logo here or click to upload',
+      logoLabel: 'Logo URL',
     },
     tags: {
       title: 'Tag Management',
@@ -970,6 +973,8 @@ const en = {
       statusNotStarted: 'Not Started',
       statusExpired: 'Expired',
       statusActive: 'Active',
+      promoBtn: 'Promotion',
+      promoColStatus: 'Status',
     },
     promoCodes: {
       dashboardTitle: 'Ambassador Coupon · Promo Code Dashboard',
@@ -2212,6 +2217,7 @@ const en = {
       stackable: 'Stackable',
       noCoupons: 'No coupons available right now',
       centerLoading: 'Loading coupons...',
+      promoEyebrow: 'Promotion for {name}',
     },
     about: {
       title: 'About Us',
