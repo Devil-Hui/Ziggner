@@ -2293,7 +2293,7 @@ const en = {
       },
       pagination: {
         pageSize: 'items · ',
-        perPage: 'per page',
+        perPage: ' per page',
         total: 'Total',
       },
       reload: 'Reload',
