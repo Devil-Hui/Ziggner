@@ -139,7 +139,7 @@ export default function ImageUploadDialog({ open, file, isFirst = true, onClose,
                 <>
                   <div>{t('admin.mediaManager.clickOrDrag')}</div>
                   <div style={{ fontSize: 12, marginTop: 8 }}>
-                    {t('admin.media.imageUploadHint')}
+                    {t('i18nMigration.admin.media.imageUploadHint')}
                   </div>
                 </>
               )}

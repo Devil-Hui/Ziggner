@@ -214,7 +214,7 @@ export default function Header() {
           </DropButton>
           <LangMenu $show={showLangMenu}>
             <DropdownItem onClick={() => { setLang('en-US'); setShowLangMenu(false) }}>English (EN)</DropdownItem>
-            <DropdownItem onClick={() => { setLang('zh-CN'); setShowLangMenu(false) }}>{t('common.language.zh')}</DropdownItem>
+            <DropdownItem onClick={() => { setLang('zh-CN'); setShowLangMenu(false) }}>{t('i18nMigration.common.language.zh')}</DropdownItem>
             <DropdownItem onClick={() => setShowLangMenu(false)}>Français (FR)</DropdownItem>
           </LangMenu>
         </Dropdown>

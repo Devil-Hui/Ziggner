@@ -96,7 +96,7 @@ export function Pagination({ page, pageCount, onChange, total, pageSize }: Pagin
       </Btn>
       {total != null && pageSize != null && (
         <Info>
-          {t('common.pagination.total')} {total} {t('common.pagination.pageSize')}{pageSize}{t('common.pagination.perPage')}
+          {t('i18nMigration.common.pagination.total')} {total} {t('i18nMigration.common.pagination.pageSize')}{pageSize}{t('i18nMigration.common.pagination.perPage')}
         </Info>
       )}
     </Bar>

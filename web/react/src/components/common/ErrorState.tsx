@@ -68,9 +68,9 @@ const ErrorState: React.FC<ErrorStateProps> = ({
   return (
   <Wrapper>
     <Icon>&#9888;</Icon>
-    <Title>{title ?? t('common.errorState.title')}</Title>
-    <Message>{message ?? t('common.errorState.message')}</Message>
-    {onRetry && <RetryButton onClick={onRetry}>{t('common.reload')}</RetryButton>}
+    <Title>{title ?? t('i18nMigration.common.errorState.title')}</Title>
+    <Message>{message ?? t('i18nMigration.common.errorState.message')}</Message>
+    {onRetry && <RetryButton onClick={onRetry}>{t('i18nMigration.common.reload')}</RetryButton>}
   </Wrapper>
   )
 }

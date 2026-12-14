@@ -393,7 +393,7 @@ export default function ImageCropper({
         </S.CanvasContainer>
         {loadError && (
           <div style={{ color: '#e74c3c', fontSize: 13, padding: '8px 16px', textAlign: 'center' }}>
-            {t('admin.imageCropper.loadFailed')}
+            {t('i18nMigration.admin.imageCropper.loadFailed')}
           </div>
         )}
         <S.Actions>

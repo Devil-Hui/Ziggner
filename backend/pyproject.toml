@@ -11,7 +11,7 @@ exclude_dirs = ["tests", "migrations", ".venv"]
 skips = ["B101"]
 
 # ── pytest / pytest-django ──────────────────────────────────────────────
-[tool.pytest]
+[tool.pytest.ini_options]
 # 通过 `pytest` 直接运行（等价于 manage.py test 的 pytest 版）
 # 关键：DJANGO_SETTINGS_MODULE 指向 dev（CI 同环境）
 # 测试代码分两处：仓库内 backend/tests/（含守护断言，随代码入库）与仓库根
@@ -19,7 +19,7 @@ skips = ["B101"]
 # 导致仓库内测试在 CI 中零收集（实测：pytest -m unit 收集到 0 条）。
 DJANGO_SETTINGS_MODULE = "project.config.settings.dev"
 pythonpath = ["."]
-testpaths = ["tests", "../../../test/backend"]
+testpaths = ["tests"]
 python_files = ["tests.py", "test_*.py", "*_tests.py"]
 python_classes = ["Test*", "*Tests"]
 python_functions = ["test_*"]

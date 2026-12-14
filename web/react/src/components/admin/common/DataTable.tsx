@@ -166,7 +166,7 @@ function DataTable<T extends Record<string, any>>({
     return (
       <ErrorWrapper>
         <span>{error}</span>
-        {onRetry && <RetryButton onClick={onRetry}>{t('common.retry')}</RetryButton>}
+        {onRetry && <RetryButton onClick={onRetry}>{t('i18nMigration.common.retry')}</RetryButton>}
       </ErrorWrapper>
     );
   }

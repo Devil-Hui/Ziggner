@@ -1,12 +1,12 @@
-"""Fail if a t('a.b.c') key's leaf is absent from a locale pack.
+"""Fail if a t('a.b.c') key does not resolve in a locale pack.
 
-Prevents the 9 historical fix commits for missing/wrong i18n keys (0fc3437,
-e34042f, ...). Deliberately simple and false-positive-free: a key is considered
-present when its leaf identifier appears as an object key in the locale file.
-Catches the real failure mode (key never added to a pack) without a full TS AST.
+Mirrors I18nContext.resolve(): splits on '.' and walks nested objects. The
+previous version checked only the leaf name, which gave a false pass when 24
+keys were nested under an extra `i18nMigration` namespace while call sites used
+the unprefixed path (users saw raw `common.xxx` strings in the UI).
 
 Usage: python backend/scripts/check_i18n_keys.py [repo_root]
-Exit 0 = no missing leaves; exit 1 = missing keys listed.
+Exit 0 = all keys resolve in all packs; exit 1 = unresolved keys listed.
 """
 from __future__ import annotations
 
@@ -19,11 +19,43 @@ SRC = REPO / 'web' / 'react' / 'src'
 I18N = SRC / 'i18n'
 LOCALES = {'en': I18N / 'en.ts', 'zh-CN': I18N / 'zh-CN.ts'}
 CALL_RE = re.compile(r"""\bt\(\s*['"]([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*)['"]""")
-LEAF_RE = re.compile(r"(?:^|[{,\s])([A-Za-z_$][\w$]*)\s*:")
+LINE_KEY = re.compile(r"^\s*([A-Za-z_$][\w$]*|'[^']+'|\"[^\"]+\")\s*:")
 
 
-def leaf_keys(text: str) -> set[str]:
-    return set(LEAF_RE.findall(text))
+def parse_tree(text: str) -> dict:
+    """Parse a TS object literal into nested dicts at property-key granularity."""
+    root: dict = {}
+    stack: list = [(0, root)]  # (brace depth of this container's parent, dict)
+    depth = 0
+    for line in text.replace('\r\n', '\n').split('\n'):
+        stripped = line.strip()
+        if not stripped or stripped.startswith(('//', '/*', '*')):
+            continue
+        m = LINE_KEY.match(line)
+        if m:
+            key = m.group(1).strip('\'"')
+            after = line[m.end():]
+            if after.lstrip().startswith('{'):
+                child: dict = {}
+                stack[-1][1][key] = child
+                # this line opens a brace; depth increases below
+                stack.append((depth + 1, child))
+            else:
+                stack[-1][1][key] = '<str>'
+        # maintain stack by brace depth: pop containers whose level > current depth
+        depth += line.count('{') - line.count('}')
+        while len(stack) > 1 and stack[-1][0] > depth:
+            stack.pop()
+    return root
+
+
+def resolve(tree: dict, key: str) -> bool:
+    cur = tree
+    for part in key.split('.'):
+        if not isinstance(cur, dict) or part not in cur:
+            return False
+        cur = cur[part]
+    return isinstance(cur, str)
 
 
 def main() -> int:
@@ -34,21 +66,22 @@ def main() -> int:
         for key in CALL_RE.findall(p.read_text(encoding='utf-8', errors='replace')):
             used.setdefault(key, set()).add(str(p.relative_to(REPO)))
 
-    packs = {loc: leaf_keys(p.read_text(encoding='utf-8', errors='replace'))
+    packs = {loc: parse_tree(p.read_text(encoding='utf-8', errors='replace'))
              for loc, p in LOCALES.items() if p.exists()}
-    if not packs or any(len(k) < 100 for k in packs.values()):
+    def count_leaves(d):
+        return sum(count_leaves(v) if isinstance(v, dict) else 1 for v in d.values())
+    if not packs or any(count_leaves(pk) < 100 for pk in packs.values()):
         print('FAIL: locale packs missing or parse yielded too few keys', file=sys.stderr)
         return 2
 
     bad = []
     for key, files in sorted(used.items()):
-        leaf = key.rsplit('.', 1)[-1]
-        for loc, leaves in packs.items():
-            if leaf not in leaves:
+        for loc, tree in packs.items():
+            if not resolve(tree, key):
                 bad.append((loc, key, sorted(files)[0]))
     for loc, key, where in bad:
-        print(f'MISSING [{loc}] {key}  (used in {where})')
-    print(f'i18n: {len(used)} keys used, {len(packs)} locales, {len(bad)} missing leaves')
+        print(f'UNRESOLVED [{loc}] {key}  (used in {where})')
+    print(f'i18n: {len(used)} keys used, {len(packs)} locales, {len(bad)} unresolved')
     return 1 if bad else 0
 
 
