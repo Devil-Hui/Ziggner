@@ -112,3 +112,6 @@ shop_templates/*/dist/
 # Vite 会把 public/ 拷进 dist/，Cloudflare Worker 据此在 shop.ziggner.com/templates/
 # 提供预览页，这样对外不暴露 api.ziggner.com，也不依赖源站。
 # 产物由 scripts/build_shop_templates.sh + scripts/shot_template_covers.py 在 CI 生成。
+
+# 前端覆盖率报告（vitest run --coverage 生成，属构建产物）
+web/react/coverage/
