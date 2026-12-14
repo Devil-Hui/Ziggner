@@ -624,7 +624,7 @@ export default function Navigation() {
       <UtilityBar />
       <TopBar>
         <Logo onClick={handleLogoClick}>
-          <LogoImg src="/static/images/logo.png" alt="Ziggner" />
+          <LogoImg src="/static/images/logo.webp" alt="Ziggner" width={40} height={40} />
         </Logo>
 
         <MainNav>

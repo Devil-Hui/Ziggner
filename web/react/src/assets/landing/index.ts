@@ -6,14 +6,14 @@
  * 因此这里一律用 Vite import，禁止任何外链 URL。
  */
 
-import agentCompetitor from './agent-competitor.jpg'
-import agentMarketing from './agent-marketing.jpg'
-import agentSite from './agent-site.jpg'
+import agentCompetitor from './agent-competitor.webp'
+import agentMarketing from './agent-marketing.webp'
+import agentSite from './agent-site.webp'
 import brandProducts from './brand-products.jpg'
 import clipAi from './clip-ai.jpg'
 import clipRaw from './clip-raw.jpg'
 import creatorDesk from './creator-desk.jpg'
-import journey from './journey.jpg'
+import journey from './journey.webp'
 import pathFaceless from './path-faceless.jpg'
 import pathOptimized from './path-optimized.jpg'
 import pathTwin from './path-twin.jpg'

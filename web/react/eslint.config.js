@@ -14,6 +14,10 @@ export default [
     rules: {
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
+      // Virtuoso 在 React 19 下容器 0 高不渲染（已证明不可行）；用普通滚动列表。
+      'no-restricted-imports': ['error', {
+        paths: [{ name: 'react-virtuoso', message: 'Virtuoso 在 React 19 下不渲染，勿回退。' }],
+      }],
       'no-undef': 'off',
       'no-unused-vars': 'off',
       '@typescript-eslint/no-explicit-any': 'off',
