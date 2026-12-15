@@ -20,6 +20,11 @@ from rest_framework.test import APIClient
 from apps.order.models import AfterSale, AfterSaleStatus, Order
 from apps.payment.models import PaymentLog, PaymentStatus
 from apps.payment.services import PaymentService
+import pytest
+
+# 这些用例走真实 ORM 与网关校验链路，需要数据库 → 归入 integration 层。
+# 之前没有 marker，CI 的 -m 'integration and not slow' 收集不到它们。
+pytestmark = pytest.mark.integration
 
 User = get_user_model()
 
