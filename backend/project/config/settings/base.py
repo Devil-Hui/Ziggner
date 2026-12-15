@@ -516,6 +516,8 @@ SIMPLE_JWT = {
 
 # 日志配置
 LOG_LEVEL = os.getenv('LOG_LEVEL', 'DEBUG')
+LOG_DIR = Path(os.getenv('LOG_DIR', BASE_DIR.parent / 'logs'))
+LOG_DIR.mkdir(parents=True, exist_ok=True)
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
@@ -527,7 +529,7 @@ LOGGING = {
         "app_log": {
             "level": LOG_LEVEL,
             "class": "logging.handlers.RotatingFileHandler",
-            "filename": "logs/app.log",
+            "filename": str(LOG_DIR / "app.log"),
             "maxBytes": 10_485_760,  # 10MB
             "backupCount": 5,
             "formatter": "verbose",
@@ -535,7 +537,7 @@ LOGGING = {
         "celery_log": {
             "level": LOG_LEVEL,
             "class": "logging.handlers.RotatingFileHandler",
-            "filename": "logs/celery.log",
+            "filename": str(LOG_DIR / "celery.log"),
             "maxBytes": 10_485_760,
             "backupCount": 3,
             "formatter": "verbose",
@@ -543,7 +545,7 @@ LOGGING = {
         "task_log": {
             "level": LOG_LEVEL,
             "class": "logging.handlers.RotatingFileHandler",
-            "filename": "logs/task.log",
+            "filename": str(LOG_DIR / "task.log"),
             "maxBytes": 10_485_760,
             "backupCount": 3,
             "formatter": "verbose",
@@ -551,7 +553,7 @@ LOGGING = {
         "task_error_log": {
             "level": "ERROR",
             "class": "logging.handlers.RotatingFileHandler",
-            "filename": "logs/task_error.log",
+            "filename": str(LOG_DIR / "task_error.log"),
             "maxBytes": 10_485_760,
             "backupCount": 3,
             "formatter": "verbose",
