@@ -71,7 +71,9 @@ jobs:
             --cov --cov-config=.coveragerc-unit --cov-report=term-missing --cov-fail-under=24 2>&1 | tee /tmp/unit.log
           status=${PIPESTATUS[0]}
           if [ "$status" -ne 0 ]; then
-            cat /tmp/unit.log >> "$GITHUB_STEP_SUMMARY"
+            grep -E 'FAILED|ERROR|E  |ModuleNotFound|ImportError|TOTAL|coverage|passed|failed' /tmp/unit.log | tail -30 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
             exit "$status"
           fi
 
@@ -124,7 +126,9 @@ jobs:
           python -m pytest -m contract --strict-markers --tb=short -q --reuse-db 2>&1 | tee /tmp/contract.log
           status=${PIPESTATUS[0]}
           if [ "$status" -ne 0 ]; then
-            cat /tmp/contract.log >> "$GITHUB_STEP_SUMMARY"
+            tail -40 /tmp/contract.log | while IFS= read -r line; do
+              echo "::error::$line"
+            done
             exit "$status"
           fi
 
