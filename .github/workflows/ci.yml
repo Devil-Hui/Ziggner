@@ -68,7 +68,14 @@ jobs:
         working-directory: backend
         run: |
           python -m pytest -m 'unit and not slow' --strict-markers --tb=short -q \
-            --cov --cov-config=.coveragerc-unit --cov-report=term-missing --cov-fail-under=24
+            --cov --cov-config=.coveragerc-unit --cov-report=term-missing --cov-fail-under=24 2>&1 | tee /tmp/unit.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            { head -60 /tmp/unit.log; tail -40 /tmp/unit.log; } | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            exit "$status"
+          fi
 
   # ──────────────────────────── 集成层 ──────────────────────────────
   backend-integration:
@@ -83,7 +90,14 @@ jobs:
         run: |
           python -m pytest -m 'integration and not slow' --strict-markers --tb=short -q \
             --reuse-db --cov --cov-config=.coveragerc-integration --cov-report=term-missing \
-            --cov-fail-under=39
+            --cov-fail-under=39 2>&1 | tee /tmp/integration.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            { head -60 /tmp/integration.log; tail -40 /tmp/integration.log; } | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            exit "$status"
+          fi
 
   # ───────────────── 全量累计（含混沌 slow）+ 核心模块门禁 ────────────
   backend-full:
@@ -98,7 +112,14 @@ jobs:
         run: |
           python -m pytest -m 'not e2e' --strict-markers --tb=short -q --reuse-db \
             --cov --cov-config=.coveragerc-integration --cov-report=term-missing \
-            --cov-fail-under=42
+            --cov-fail-under=42 2>&1 | tee /tmp/full.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            { head -60 /tmp/full.log; tail -40 /tmp/full.log; } | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            exit "$status"
+          fi
       - name: Core module coverage gate (库存扣减/价格计算/状态机, 目标 95%)
         working-directory: backend
         run: |
