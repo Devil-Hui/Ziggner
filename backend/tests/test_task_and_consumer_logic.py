@@ -130,12 +130,14 @@ class GoodsTaskTests(SimpleTestCase):
             self.assertIsNone(task.run())
 
         with patch('gzip.open', return_value=completed), \
-                patch('subprocess.run', return_value=SimpleNamespace(returncode=1, stderr=b'failed')):
+                patch('subprocess.run', return_value=SimpleNamespace(returncode=1, stderr=b'failed')), \
+                patch('os.makedirs'):
             with self.assertRaisesMessage(RuntimeError, 'Backup failed'):
                 task.run()
 
         with patch('gzip.open', return_value=completed), \
                 patch('subprocess.run', return_value=SimpleNamespace(returncode=0, stderr=b'')), \
+                patch('os.makedirs'), \
                 patch('os.path.getsize', return_value=100):
             with self.assertRaisesMessage(RuntimeError, 'Backup too small'):
                 task.run()
