@@ -62,6 +62,7 @@ jobs:
         options: >-
           --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 10
     steps:
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/backend-setup
       - name: Unit tests (domain/service logic)
         working-directory: backend
@@ -75,6 +76,7 @@ jobs:
     runs-on: ubuntu-latest
     services: *services
     steps:
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/backend-setup
       - name: Integration tests (ORM/cache/isolation)
         working-directory: backend
@@ -89,6 +91,7 @@ jobs:
     runs-on: ubuntu-latest
     services: *services
     steps:
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/backend-setup
       - name: Full suite (unit + integration + slow)
         working-directory: backend
@@ -108,6 +111,7 @@ jobs:
     runs-on: ubuntu-latest
     services: *services
     steps:
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/backend-setup
       - name: Contract tests (OpenAPI baseline diff)
         working-directory: backend
@@ -120,6 +124,7 @@ jobs:
     runs-on: ubuntu-latest
     services: *services
     steps:
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/backend-setup
       - name: Chaos & concurrency tests
         working-directory: backend
@@ -189,6 +194,7 @@ jobs:
     runs-on: ubuntu-latest
     services: *services
     steps:
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/backend-setup
       - name: Install allure toolchain
         working-directory: backend
