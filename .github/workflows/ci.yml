@@ -68,7 +68,12 @@ jobs:
         working-directory: backend
         run: |
           python -m pytest -m 'unit and not slow' --strict-markers --tb=short -q \
-            --cov --cov-config=.coveragerc-unit --cov-report=term-missing --cov-fail-under=24
+            --cov --cov-config=.coveragerc-unit --cov-report=term-missing --cov-fail-under=24 2>&1 | tee /tmp/unit.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            cat /tmp/unit.log >> "$GITHUB_STEP_SUMMARY"
+            exit "$status"
+          fi
 
   # ──────────────────────────── 集成层 ──────────────────────────────
   backend-integration:
@@ -116,7 +121,12 @@ jobs:
       - name: Contract tests (OpenAPI baseline diff)
         working-directory: backend
         run: |
-          python -m pytest -m contract --strict-markers --tb=short -q --reuse-db
+          python -m pytest -m contract --strict-markers --tb=short -q --reuse-db 2>&1 | tee /tmp/contract.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            cat /tmp/contract.log >> "$GITHUB_STEP_SUMMARY"
+            exit "$status"
+          fi
 
   # ─────────────────────── 混沌/并发层（slow）────────────────────────
   backend-slow:
