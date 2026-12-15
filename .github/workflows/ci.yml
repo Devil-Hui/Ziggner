@@ -41,28 +41,26 @@ env:
   ENABLE_MOCK_PAYMENT: "true"
   FILE_STORAGE: local
 
-# MySQL/Redis 测试服务（集成/契约/混沌/全量共用；与生产同镜像大版本）
-services: &services
-  mysql:
-    image: mysql:8.0
-    env:
-      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
-      MYSQL_DATABASE: ziggner_test
-    ports: ["3306:3306"]
-    options: >-
-      --health-cmd "mysqladmin ping -h 127.0.0.1" --health-interval 10s --health-timeout 5s --health-retries 10
-  redis:
-    image: redis:7
-    ports: ["6379:6379"]
-    options: >-
-      --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 10
-
 jobs:
   # ───────────────────────────── 单元层 ─────────────────────────────
   backend-unit:
     name: Backend · Unit (cov≥24%)
     runs-on: ubuntu-latest
-    services: *services
+    # MySQL/Redis 测试服务（集成/契约/混沌/全量共用；与生产同镜像大版本）
+    services: &services
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_DATABASE: ziggner_test
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1" --health-interval 10s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 10
     steps:
       - uses: ./.github/actions/backend-setup
       - name: Unit tests (domain/service logic)
