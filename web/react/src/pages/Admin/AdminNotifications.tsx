@@ -126,7 +126,7 @@ export default function AdminNotifications() {
       setNotifError(message)
     }
     setNotifLoading(false)
-  }, [notifPageNum, activeTab, lang])
+  }, [notifPageNum, activeTab, t])
 
   // ── Fetch based on active tab ──
   useEffect(() => {

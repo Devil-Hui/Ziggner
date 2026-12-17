@@ -26,6 +26,14 @@ export default [
           selector: 'JSXText[value=/[一-鿿]/]',
           message: '界面文案必须用 t() 走 i18n，不要硬编码中文。',
         },
+        {
+          selector: "ConditionalExpression[test.name='isZh'][consequent.type='Literal'][alternate.type='Literal']",
+          message: '不要用 isZh 三元直接写双语文案，统一用 t(key)。',
+        },
+        {
+          selector: "ConditionalExpression[test.name='isZh'][consequent.type='TemplateLiteral'][alternate.type='TemplateLiteral']",
+          message: '不要用 isZh 三元直接写双语模板文案，统一用 t(key, params)。',
+        },
       ],
       'no-undef': 'off',
       'no-unused-vars': 'off',

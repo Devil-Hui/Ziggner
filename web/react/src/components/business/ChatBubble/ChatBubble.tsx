@@ -35,7 +35,7 @@ export interface ChatBubbleProps {
   productCardData?: ProductCardData | null
   cartItems?: CartItem[]
   onProductClick?: (productId: number) => void
-  /** 发送状态回执（推特式）：发送中 / {t('i18nMigration.store.chat.delivered')} / {t('i18nMigration.store.chat.read')}，仅自己发的消息显示 */
+  /** 发送状态回执（推特式）：发送中 / {t('store.chat.delivered')} / {t('store.chat.read')}，仅自己发的消息显示 */
   receipt?: 'sending' | 'sent' | 'read'
 }
 
@@ -410,7 +410,7 @@ export default function ChatBubble({
             {safeContent && <div style={{ marginBottom: 4 }}>{safeContent}</div>}
             {cartItems && cartItems.length > 0 && (
               <CartShareWrap $isMine={isMine}>
-                <CartShareHeader $isMine={isMine}>{t('i18nMigration.store.chat.cartShare')}</CartShareHeader>
+                <CartShareHeader $isMine={isMine}>{t('store.chat.cartShare')}</CartShareHeader>
                 {cartItems.map((item, idx) => (
                   <CartShareItem key={idx} $isMine={isMine}>
                     <span>
@@ -447,9 +447,9 @@ export default function ChatBubble({
           {renderContent()}
         </Bubble>
         <TimeRow $isMine={isMine}>
-          {isMine && receipt === 'sending' && <ReceiptText $state="sending">{t('i18nMigration.store.chat.sending')}</ReceiptText>}
-          {isMine && receipt === 'sent' && <ReceiptText $state="sent">{t('i18nMigration.store.chat.delivered')}</ReceiptText>}
-          {isMine && receipt === 'read' && <ReceiptText $state="read">{t('i18nMigration.store.chat.read')}</ReceiptText>}
+          {isMine && receipt === 'sending' && <ReceiptText $state="sending">{t('store.chat.sending')}</ReceiptText>}
+          {isMine && receipt === 'sent' && <ReceiptText $state="sent">{t('store.chat.delivered')}</ReceiptText>}
+          {isMine && receipt === 'read' && <ReceiptText $state="read">{t('store.chat.read')}</ReceiptText>}
           <TimeText>{formatTime(timestamp)}</TimeText>
         </TimeRow>
       </Wrapper>

@@ -483,11 +483,11 @@ export default function AdminProductAudit() {
                           </ChatPopupMeta>
                         </ChatPopupItemInfo>
                         <StatusBadge tone={chatTone(chat.status)}>
-                          {chat.status === 'open' ? t('admin.chat.statusOpen') :
-                           chat.status === 'closed' ? t('admin.chat.statusClosed') :
-                           chat.status === 'pending' ? t('admin.chat.statusPending') :
-                           chat.status === 'replied' ? t('admin.chat.statusReplied') :
-                           t('admin.chat.statusClosed')}
+                          {chat.status === 'open' ? t('store.chatDetail.statusOpen') :
+                           chat.status === 'closed' ? t('store.chatDetail.statusClosed') :
+                           chat.status === 'pending' ? t('store.chat.statusPending') :
+                           chat.status === 'replied' ? t('store.chat.statusReplied') :
+                           t('store.chatDetail.statusClosed')}
                         </StatusBadge>
                       </ChatPopupItem>
                     ))

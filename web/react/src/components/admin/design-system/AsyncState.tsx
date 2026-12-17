@@ -123,7 +123,7 @@ export function ErrorState({ message, onRetry }: ErrorStateProps) {
       <Desc>{message ?? t('admin.asyncState.errorMessage')}</Desc>
       {onRetry && (
         <Button variant="secondary" size="sm" onClick={onRetry}>
-          {t('i18nMigration.common.retry')}
+          {t('common.retry')}
         </Button>
       )}
     </Box>

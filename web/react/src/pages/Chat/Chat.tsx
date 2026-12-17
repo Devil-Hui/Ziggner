@@ -218,7 +218,7 @@ const WSIndicator = styled.span<{ $status: WSStatus }>`
   }
 `
 
-// ── 顶部上下文上悬窗：当前{t('i18nMigration.store.chat.consultProduct')}（用户选定）+ {t('i18nMigration.store.chat.relatedOrder')}（参考拼多多买家端客服）──
+// ── 顶部上下文上悬窗：当前{t('store.chat.consultProduct')}（用户选定）+ {t('store.chat.relatedOrder')}（参考拼多多买家端客服）──
 const ORDER_STATUS_COLOR: Record<string, { bg: string; color: string }> = {
   pending_payment: { bg: `${Color.status.warning}1a`, color: Color.status.warning },
   paid: { bg: Color.blueSoft, color: Color.blue },
@@ -931,7 +931,7 @@ export default function Chat() {
     }
   }
 
-  // ── Send current consulting product card to agent（拼多多式「{t('i18nMigration.store.chat.sendToAgent')}」）──
+  // ── Send current consulting product card to agent（拼多多式「{t('store.chat.sendToAgent')}」）──
   const handleSendProductCard = async (spu: { id: number; name: string; main_image: string; price: string }) => {
     if (!activeId) return
     try {
@@ -1179,7 +1179,7 @@ export default function Chat() {
                 onClick={handleCreate}
                 disabled={sending || (!entryContent.trim() && inputAttachments.length === 0)}
               >
-                {sending ? t('i18nMigration.store.chat.sending') : t('store.chat.startConsultation')}
+                {sending ? t('store.chat.sending') : t('store.chat.startConsultation')}
               </EntryBtn>
             </EntryCard>
           </Wrapper>
@@ -1257,7 +1257,7 @@ export default function Chat() {
               </ChatActions>
             </ChatHeader>
 
-            {/* 顶部上下文上悬窗：当前{t('i18nMigration.store.chat.consultProduct')}（用户选定）+ {t('i18nMigration.store.chat.relatedOrder')} */}
+            {/* 顶部上下文上悬窗：当前{t('store.chat.consultProduct')}（用户选定）+ {t('store.chat.relatedOrder')} */}
             {(activeConv.spu_info || (activeConv.order_info && activeConv.order_info.length > 0)) && (
               <ProductContextBar>
                 {activeConv.spu_info && (
@@ -1269,12 +1269,12 @@ export default function Chat() {
                       onError={(e) => { (e.target as HTMLImageElement).style.visibility = 'hidden' }}
                     />
                     <PCtxInfo onClick={() => navigate(`/product/${activeConv.spu_info!.id}`)}>
-                      <PCtxLabel>{t('i18nMigration.store.chat.consultProduct')}</PCtxLabel>
+                      <PCtxLabel>{t('store.chat.consultProduct')}</PCtxLabel>
                       <PCtxName>{activeConv.spu_info.name}</PCtxName>
                     </PCtxInfo>
                     <PCtxPrice>{format(Number(activeConv.spu_info.price))}</PCtxPrice>
                     <PCtxSendBtn onClick={() => handleSendProductCard(activeConv.spu_info!)} disabled={sending}>
-                      {t('i18nMigration.store.chat.sendToAgent')}
+                      {t('store.chat.sendToAgent')}
                     </PCtxSendBtn>
                   </>
                 )}
@@ -1285,7 +1285,7 @@ export default function Chat() {
                   return (
                     <PCtxOrder onClick={() => navigate(`/order/${o.order_no}`)}>
                       <div>
-                        <PCtxOrderMeta>{t('i18nMigration.store.chat.relatedOrder')} {o.order_no}</PCtxOrderMeta>
+                        <PCtxOrderMeta>{t('store.chat.relatedOrder')} {o.order_no}</PCtxOrderMeta>
                         <PCtxOrderSub>
                           {o.sku_name ? `${o.sku_name} ×${o.quantity} · ` : ''}{format(Number(o.total_amount))}
                         </PCtxOrderSub>
@@ -1389,7 +1389,7 @@ export default function Chat() {
                     onClick={handleSend}
                     disabled={isInputDisabled || sending || (!inputText.trim() && inputAttachments.length === 0)}
                   >
-                    {sending ? t('i18nMigration.store.chat.sending') : <SendIcon />}
+                    {sending ? t('store.chat.sending') : <SendIcon />}
                   </SendBtn>
                 </InputRow>
                 <ToolBar>

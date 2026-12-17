@@ -365,7 +365,7 @@ export function SmartDataTable<T extends Record<string, any>>({
     return (
       <ErrorWrap>
         <span>{error}</span>
-        {onRetry && <Button variant="secondary" size="sm" onClick={onRetry}>{t('i18nMigration.common.retry')}</Button>}
+        {onRetry && <Button variant="secondary" size="sm" onClick={onRetry}>{t('common.retry')}</Button>}
       </ErrorWrap>
     )
   }

@@ -47,7 +47,33 @@ const zhCN = {
       description: '你的数据不会丢失，请重新加载页面后继续。',
       reload: '重新加载',
     },
-  },
+      confirmAdd: '确认添加',
+  errorState: {
+      message: '请检查网络连接后重试',
+  title: '加载失败',
+},
+  imageLoadFailed: '图片加载失败',
+  language: {
+      zh: '中文 (CN)',
+  zhShort: '中文',
+},
+  pagination: {
+      pageSize: '条 · ',
+  perPage: '/页',
+  total: '共',
+},
+  reload: '重新加载',
+  timeAgo: {
+      justNow: '刚刚',
+  minutes: '${count}分钟前',
+  hours: '${count}小时前',
+  days: '${count}天前',
+},
+  time: {
+      todayAt: '今天 ${time}',
+  yesterdayAt: '昨天 ${time}',
+},
+},
 
   admin: {
     dialog: {
@@ -108,7 +134,8 @@ const zhCN = {
       typePromoCode: '推广码生成',
       typeExport: '数据导出',
       typeCleanup: '数据清理',
-    },
+          viewAllTasks: '查看全部任务 →',
+},
     productKind: {
       physical: '实体商品',
       virtual: '虚拟商品',
@@ -592,7 +619,8 @@ const zhCN = {
       typeScheduledPublished: '定时发布',
       typeStockAlert: '库存预警',
       typeCs: '客服',
-    },
+          viewAll: '查看全部通知 →',
+},
     applications: {
       title: '申请中心',
       subtitle: '运营管理',
@@ -1432,7 +1460,8 @@ const zhCN = {
       createAdminGroupRoleLeader: '组长',
       createAdminNote: '备注（可选）',
       createAdminNotePlaceholder: '例如：负责商品审核',
-    },    productAudit: {
+    },
+    productAudit: {
       title: '商品审核',
       subtitle: '运营管理',
       breadcrumbProducts: '商品管理',
@@ -1551,12 +1580,24 @@ const zhCN = {
       info: '拖拽移动 · 四角缩放 · 宽高比 {ratio}:1',
       cancel: '取消',
       confirm: '确认裁剪',
-    },
+          loadFailed: '图片加载失败，无法裁剪。请关闭后重新选择，或换一张图片。',
+},
     notificationFloat: {
       title: '通知',
       empty: '暂无通知',
     },
-  },
+      media: {
+          imageUploadHint: '支持 JPG / PNG / WebP，最大 10MB（自动压缩）',
+  videoUploadHint: '支持 MP4 / WebM / MOV，最大 200MB，仅提取头帧预览',
+},
+  support: {
+      title: '客服管理',
+  searchPlaceholder: '搜索用户名或主题...',
+  loadFailed: '加载失败，请重试',
+  empty: '暂无客服对话',
+  subjectFallback: '客服咨询',
+},
+},
 
   store: {
     chatDetail: {
@@ -1732,10 +1773,6 @@ const zhCN = {
       buy: '购买',
       buyNow: '+ 立即购买',
       addToCart: '加入购物车',
-      selectAllOptions: '请先选择完整规格',
-      from: '起',
-      optionUnavailable: '暂不可选',
-      favorited: '已收藏',
       skuPrefix: 'SKU: SPU-',
       description: '描述',
       noDescription: '暂无描述',
@@ -2154,7 +2191,15 @@ const zhCN = {
       waitingReply: '客服尚未回复，请耐心等待',
       typeMessage: '输入消息...',
       mediaLabel: '图片/视频',
-    },
+          cartShare: '🛒 购物车分享',
+  consultProduct: '咨询商品',
+  delivered: '已送达',
+  read: '已读',
+  relatedOrder: '关联订单',
+  sendToAgent: '发给客服',
+  viewOrder: '查看订单',
+  viewProduct: '查看商品',
+},
     orderSummary: {
       title: '订单摘要',
       subtotalItems: '小计（{count} 件）',
@@ -2268,52 +2313,6 @@ const zhCN = {
     title: '登录已失效',
     message: '您的权限或登录状态已变更，请重新登录以继续操作。',
     loginAgain: '重新登录',
-  },
-  i18nMigration: {
-    admin: {
-      imageCropper: {
-        loadFailed: '图片加载失败，无法裁剪。请关闭后重新选择，或换一张图片。',
-      },
-      media: {
-        imageUploadHint: '支持 JPG / PNG / WebP，最大 10MB（自动压缩）',
-        videoUploadHint: '支持 MP4 / WebM / MOV，最大 200MB，仅提取头帧预览',
-      },
-      taskCenter: {
-        viewAllTasks: '查看全部任务 →',
-      },
-    },
-    common: {
-      confirmAdd: '确认添加',
-      errorState: {
-        message: '请检查网络连接后重试',
-        title: '加载失败',
-      },
-      imageLoadFailed: '图片加载失败',
-      language: {
-        zh: '中文 (CN)',
-        zhShort: '中文',
-      },
-      pagination: {
-        pageSize: '条 · ',
-        perPage: '/页',
-        total: '共',
-      },
-      reload: '重新加载',
-      retry: '重试',
-    },
-    store: {
-      chat: {
-        cartShare: '🛒 购物车分享',
-        consultProduct: '咨询商品',
-        delivered: '已送达',
-        read: '已读',
-        relatedOrder: '关联订单',
-        sendToAgent: '发给客服',
-        sending: '发送中…',
-        viewOrder: '查看订单',
-        viewProduct: '查看商品',
-      },
-    },
   },
 }
 

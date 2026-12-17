@@ -154,7 +154,7 @@ export default function AdminPromoCodes() {
     } finally {
       setLoading(false)
     }
-  }, [cid])
+  }, [cid, t])
 
   useEffect(() => {
     if (cid) fetchList()
@@ -246,7 +246,7 @@ export default function AdminPromoCodes() {
       {error ? (
         <EmptyBox>{error}
           <div style={{ marginTop: 8 }}>
-            <RowBtn onClick={fetchList}>{t('i18nMigration.common.retry')}</RowBtn>
+            <RowBtn onClick={fetchList}>{t('common.retry')}</RowBtn>
           </div>
         </EmptyBox>
       ) : loading ? (

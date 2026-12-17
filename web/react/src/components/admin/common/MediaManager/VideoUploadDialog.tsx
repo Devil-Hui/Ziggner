@@ -104,7 +104,7 @@ export default function VideoUploadDialog({ open, onClose, onConfirm }: Props) {
             <S.DialogActions>
               <S.ActionBtn onClick={onClose}>{t('common.cancel')}</S.ActionBtn>
               <S.ActionBtn $primary onClick={handleConfirm}>
-                {t('i18nMigration.common.confirmAdd')}
+                {t('common.confirmAdd')}
               </S.ActionBtn>
             </S.DialogActions>
           </>
@@ -114,7 +114,7 @@ export default function VideoUploadDialog({ open, onClose, onConfirm }: Props) {
             <S.UploadZone onClick={() => fileInputRef.current?.click()}>
               <div>{t('admin.mediaManager.clickSelectVideo')}</div>
               <div style={{ fontSize: 12, marginTop: 8 }}>
-                {t('i18nMigration.admin.media.videoUploadHint')}
+                {t('admin.media.videoUploadHint')}
               </div>
             </S.UploadZone>
             <input

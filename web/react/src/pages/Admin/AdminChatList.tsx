@@ -111,7 +111,7 @@ const TimeCell = styled.span`
 `
 
 // ── Format time ──
-function formatTime(ts: string): string {
+function formatTime(ts: string, t: (key: string, params?: Record<string, string | number>) => string): string {
   if (!ts) return '-'
   const date = new Date(ts)
   const now = new Date()
@@ -120,14 +120,14 @@ function formatTime(ts: string): string {
   const msgDay = new Date(date.getFullYear(), date.getMonth(), date.getDate())
 
   const time = date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false })
-  if (msgDay.getTime() === today.getTime()) return `今天 ${time}`
-  if (msgDay.getTime() === yesterday.getTime()) return `昨天 ${time}`
+  if (msgDay.getTime() === today.getTime()) return t('common.time.todayAt', { time })
+  if (msgDay.getTime() === yesterday.getTime()) return t('common.time.yesterdayAt', { time })
   return `${date.getMonth() + 1}/${date.getDate()} ${time}`
 }
 
-function statusLabel(status: string, isZh: boolean) {
-  if (status === 'open') return isZh ? '待处理' : 'Open'
-  if (status === 'closed') return isZh ? '已关闭' : 'Closed'
+function statusLabel(status: string, t: (key: string) => string) {
+  if (status === 'open') return t('store.chatDetail.statusOpen')
+  if (status === 'closed') return t('store.chatDetail.statusClosed')
   return status
 }
 
@@ -135,8 +135,7 @@ function statusLabel(status: string, isZh: boolean) {
 
 export default function AdminChatList() {
   const navigate = useNavigate()
-  const { t, lang } = useTranslation()
-  const isZh = lang === 'zh-CN'
+  const { t } = useTranslation()
 
   const [data, setData] = useState<PaginatedResult<ConversationSummary> | null>(null)
   const [loading, setLoading] = useState(true)
@@ -156,11 +155,11 @@ export default function AdminChatList() {
       const result = await adminChatAPI.getConversations(params)
       setData(result)
     } catch {
-      setError(isZh ? '加载失败，请重试' : 'Failed to load, please retry')
+      setError(t('admin.support.loadFailed'))
     } finally {
       setLoading(false)
     }
-  }, [page, statusFilter, search, isZh])
+  }, [page, statusFilter, search, t])
 
   useEffect(() => { fetchData() }, [fetchData])
 
@@ -176,18 +175,18 @@ export default function AdminChatList() {
 
   return (
     <PageWrap>
-      <PageHeader title={isZh ? '客服管理' : 'Support Management'} />
+      <PageHeader title={t('admin.support.title')} />
 
       <Toolbar>
         <SearchFilter
           value={search}
           onChange={setSearch}
-          placeholder={isZh ? '搜索用户名或主题...' : 'Search username or subject...'}
+          placeholder={t('admin.support.searchPlaceholder')}
         />
         <StatusFilter value={statusFilter} onChange={e => { setStatusFilter(e.target.value); setPage(1) }}>
-          <option value="">{isZh ? '全部状态' : 'All Status'}</option>
-          <option value="open">{isZh ? '待处理' : 'Open'}</option>
-          <option value="closed">{isZh ? '已关闭' : 'Closed'}</option>
+          <option value="">{t('admin.orders.allStatus')}</option>
+          <option value="open">{t('store.chatDetail.statusOpen')}</option>
+          <option value="closed">{t('store.chatDetail.statusClosed')}</option>
         </StatusFilter>
       </Toolbar>
 
@@ -198,31 +197,31 @@ export default function AdminChatList() {
           {error}
           <div style={{ marginTop: 8 }}>
             <button onClick={fetchData} style={{ padding: '6px 16px', border: `1px solid ${Color.border.medium}`, borderRadius: 4, background: '#fff', cursor: 'pointer' }}>
-              {isZh ? '重试' : 'Retry'}
+              {t('common.retry')}
             </button>
           </div>
         </div>
       ) : conversations.length === 0 ? (
-        <Empty title={isZh ? '暂无客服对话' : 'No support conversations'} />
+        <Empty title={t('admin.support.empty')} />
       ) : (
         <ContactList>
           {conversations.map(c => {
             const unread = (c.unread_count ?? 0) > 0
             const username = c.user?.username || '?'
-            const subject = c.subject || (isZh ? '客服咨询' : 'Support')
+            const subject = c.subject || t('admin.support.subjectFallback')
             return (
               <ContactCard key={c.id} $unread={unread} onClick={() => navigate(`/admin/chat/${c.id}`)}>
                 <Avatar name={username} size={40} />
                 <ContactMain>
                   <ContactNameRow>
-                    <StatusDot $open={c.status === 'open'} title={statusLabel(c.status, isZh)} />
+                    <StatusDot $open={c.status === 'open'} title={statusLabel(c.status, t)} />
                     <span className="name">{username}</span>
-                    <span className="subject">{statusLabel(c.status, isZh)}</span>
+                    <span className="subject">{statusLabel(c.status, t)}</span>
                   </ContactNameRow>
                   <ContactPreview>{subject}</ContactPreview>
                 </ContactMain>
                 {unread && <UnreadPill>{c.unread_count}</UnreadPill>}
-                <TimeCell>{formatTime(c.updated_at)}</TimeCell>
+                <TimeCell>{formatTime(c.updated_at, t)}</TimeCell>
               </ContactCard>
             )
           })}

@@ -305,20 +305,20 @@ const TypeBadge = styled.span<{ $type: string }>`
 
 // ── Helper ──
 
-function timeAgo(dateStr: string, isZh: boolean): string {
+function timeAgo(dateStr: string, t: (key: string, params?: Record<string, string | number>) => string, lang: string): string {
   try {
     const now = Date.now()
     const date = new Date(dateStr).getTime()
     const diff = now - date
     const seconds = Math.floor(diff / 1000)
-    if (seconds < 60) return isZh ? '刚刚' : 'just now'
+    if (seconds < 60) return t('common.timeAgo.justNow')
     const minutes = Math.floor(seconds / 60)
-    if (minutes < 60) return isZh ? `${minutes}分钟前` : `${minutes}m ago`
+    if (minutes < 60) return t('common.timeAgo.minutes', { count: String(minutes) })
     const hours = Math.floor(minutes / 60)
-    if (hours < 24) return isZh ? `${hours}小时前` : `${hours}h ago`
+    if (hours < 24) return t('common.timeAgo.hours', { count: String(hours) })
     const days = Math.floor(hours / 24)
-    if (days < 30) return isZh ? `${days}天前` : `${days}d ago`
-    return new Date(dateStr).toLocaleDateString(isZh ? 'zh-CN' : 'en-US')
+    if (days < 30) return t('common.timeAgo.days', { count: String(days) })
+    return new Date(dateStr).toLocaleDateString(lang === 'zh-CN' ? 'zh-CN' : 'en-US')
   } catch {
     return dateStr
   }
@@ -329,7 +329,6 @@ function timeAgo(dateStr: string, isZh: boolean): string {
 export default function NotificationBell() {
   const navigate = useNavigate()
   const { t, lang } = useTranslation()
-  const isZh = lang === 'zh-CN'
   const [open, setOpen] = useState(false)
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [unreadCount, setUnreadCount] = useState(0)
@@ -429,20 +428,20 @@ export default function NotificationBell() {
 
   const getTypeLabel = (type: string): string => {
     const labels: Record<string, string> = {
-      system: isZh ? '系统' : 'System',
-      operation: isZh ? '操作' : 'Operation',
-      notification: isZh ? '通知' : 'Notification',
-      security: isZh ? '安全' : 'Security',
-      error: isZh ? '错误' : 'Error',
-      cs_new_message: isZh ? '客服' : 'CS',
-      cs_new_conversation: isZh ? '客服' : 'CS',
+      system: t('admin.notifications.typeSystem'),
+      operation: t('admin.notifications.tabOperation'),
+      notification: t('admin.notifications.tabNotification'),
+      security: t('admin.notifications.tabSecurity'),
+      error: t('admin.notifications.tabError'),
+      cs_new_message: t('admin.notifications.typeCs'),
+      cs_new_conversation: t('admin.notifications.typeCs'),
     }
     return labels[type] || type
   }
 
   return (
     <BellWrapper ref={wrapperRef}>
-      <BellButton onClick={handleToggle} aria-label={isZh ? '通知' : 'Notifications'}>
+      <BellButton onClick={handleToggle} aria-label={t('admin.notificationFloat.title')}>
         <Icon name="bell" size={18} />
         {unreadCount > 0 && <Badge>{unreadCount > 99 ? '99+' : unreadCount}</Badge>}
       </BellButton>
@@ -450,10 +449,10 @@ export default function NotificationBell() {
       {open && (
         <CardWrapper>
           <CardHeader>
-            <CardTitle>{isZh ? '通知' : 'Notifications'}</CardTitle>
+            <CardTitle>{t('admin.notificationFloat.title')}</CardTitle>
             {unreadCount > 0 && (
               <MarkAllLink onClick={handleMarkAllRead}>
-                {isZh ? '全部标记已读' : 'Mark all as read'}
+                {t('admin.notifications.markAllRead')}
               </MarkAllLink>
             )}
           </CardHeader>
@@ -472,10 +471,10 @@ export default function NotificationBell() {
 
           <NotificationList>
             {loading && notifications.length === 0 && (
-              <EmptyState>{isZh ? '加载中...' : 'Loading...'}</EmptyState>
+              <EmptyState>{t('common.loading')}</EmptyState>
             )}
             {!loading && filteredNotifications.length === 0 && (
-              <EmptyState>{isZh ? '暂无通知' : 'No notifications'}</EmptyState>
+              <EmptyState>{t('admin.notifications.empty')}</EmptyState>
             )}
             {filteredNotifications.map(item => (
               <NotificationItem
@@ -490,7 +489,7 @@ export default function NotificationBell() {
                   </TypeBadge>
                   <ItemTitle>{item.title}</ItemTitle>
                   <ItemBody>{item.content}</ItemBody>
-                  <ItemTime>{timeAgo(item.created_at, isZh)}</ItemTime>
+                  <ItemTime>{timeAgo(item.created_at, t, lang)}</ItemTime>
                 </ItemContent>
                 {!item.is_read && (
                   <DismissBtn onClick={(e) => handleDismiss(e, item.id)}>
@@ -503,7 +502,7 @@ export default function NotificationBell() {
 
           <CardFooter>
             <ViewAllLink onClick={() => { navigate('/admin/notifications'); setOpen(false) }}>
-              {isZh ? '查看全部通知 →' : 'View all →'}
+              {t('admin.notifications.viewAll')}
             </ViewAllLink>
           </CardFooter>
         </CardWrapper>

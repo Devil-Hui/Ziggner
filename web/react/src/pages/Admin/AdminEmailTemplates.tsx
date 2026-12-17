@@ -307,7 +307,7 @@ const AdminEmailTemplates: React.FC = () => {
       .catch(() => { setLoading(false); setNotice({ msg: 'Failed to load email templates', ok: false }) })
   }
 
-  useEffect(() => { load(); /* eslint-disable-next-line */ }, [])
+  useEffect(() => { load();   }, [])
 
   const selectTemplate = (type: string) => {
     const tpl = templates.find(x => x.template_type === type)

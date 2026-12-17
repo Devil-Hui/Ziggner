@@ -296,7 +296,7 @@ export default function MediaManager({
     } catch (err) {
       showToast(err instanceof Error ? err.message : t('admin.mediaManager.deleteFailed'))
     }
-  }, [pendingDeleteActiveId])
+  }, [pendingDeleteActiveId, showToast, t])
 
   // ── 编辑面板保存 ──
 
@@ -323,7 +323,7 @@ export default function MediaManager({
         showToast(err instanceof Error ? err.message : t('admin.mediaManager.updateFailed'))
       }
     },
-    [editingMedia, onMediaUpdate, spuId]
+    [editingMedia, onMediaUpdate, spuId, showToast, t]
   )
 
   // ── 长按 2s 进入拖动排序（媒体队列切换顺序）──
@@ -403,7 +403,6 @@ export default function MediaManager({
     } catch {
       // 排序持久化失败不阻断页面
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isEditMode, spuId, savedItems, items])
 
   // ── 计数 ──

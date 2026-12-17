@@ -48,7 +48,33 @@ const en = {
       description: 'Your data is safe. Reload the page to continue shopping.',
       reload: 'Reload page',
     },
-  },
+      confirmAdd: 'Confirm add',
+  errorState: {
+      message: 'Check your network connection and try again',
+  title: 'Loading failed',
+},
+  imageLoadFailed: 'Image failed to load',
+  language: {
+      zh: '中文 (CN)',
+  zhShort: '中文',
+},
+  pagination: {
+      pageSize: 'items · ',
+  perPage: ' per page',
+  total: 'Total',
+},
+  reload: 'Reload',
+  timeAgo: {
+      justNow: 'just now',
+  minutes: '${count}m ago',
+  hours: '${count}h ago',
+  days: '${count}d ago',
+},
+  time: {
+      todayAt: 'Today ${time}',
+  yesterdayAt: 'Yesterday ${time}',
+},
+},
 
   admin: {
     dialog: {
@@ -109,7 +135,8 @@ const en = {
       typePromoCode: 'Promo Code Generation',
       typeExport: 'Data Export',
       typeCleanup: 'Data Cleanup',
-    },
+          viewAllTasks: 'View all tasks →',
+},
     productKind: {
       physical: 'Physical Product',
       virtual: 'Virtual Product',
@@ -594,7 +621,8 @@ const en = {
       typeScheduledPublished: 'Scheduled',
       typeStockAlert: 'Stock Alert',
       typeCs: 'Customer Service',
-    },
+          viewAll: 'View all →',
+},
     applications: {
       title: 'Application Center',
       subtitle: 'Operations Management',
@@ -1433,7 +1461,8 @@ const en = {
       createAdminFailed: 'Failed to create admin',
       createAdminCopyHint: 'Send this account number to the admin; it is used for login and identity.',
       accountNoLabel: 'Account No.',
-    },    productAudit: {
+    },
+    productAudit: {
       title: 'Product Audit',
       subtitle: 'Operations Management',
       breadcrumbProducts: 'Product Management',
@@ -1552,12 +1581,24 @@ const en = {
       info: 'Drag to move · resize corners · aspect ratio {ratio}:1',
       cancel: 'Cancel',
       confirm: 'Confirm Crop',
-    },
+          loadFailed: 'Image failed to load and cannot be cropped. Close and choose again, or use another image.',
+},
     notificationFloat: {
       title: 'Notifications',
       empty: 'No notifications',
     },
-  },
+      media: {
+          imageUploadHint: 'Supports JPG / PNG / WebP, up to 10MB (auto-compressed)',
+  videoUploadHint: 'Supports MP4 / WebM / MOV, up to 200MB; only the first frame is extracted for preview',
+},
+  support: {
+      title: 'Support Management',
+  searchPlaceholder: 'Search username or subject...',
+  loadFailed: 'Failed to load, please retry',
+  empty: 'No support conversations',
+  subjectFallback: 'Support',
+},
+},
 
   store: {
     chatDetail: {
@@ -2151,7 +2192,15 @@ const en = {
       waitingReply: 'Waiting for agent reply...',
       typeMessage: 'Type a message...',
       mediaLabel: 'Image/Video',
-    },
+          cartShare: '🛒 Cart share',
+  consultProduct: 'Ask about this product',
+  delivered: 'Delivered',
+  read: 'Read',
+  relatedOrder: 'Related order',
+  sendToAgent: 'Send to agent',
+  viewOrder: 'View order',
+  viewProduct: 'View product',
+},
     orderSummary: {
       title: 'Order Summary',
       subtotalItems: 'Subtotal ({count} items)',
@@ -2266,52 +2315,6 @@ const en = {
     title: 'Session expired',
     message: 'Your permissions or sign-in status has changed. Please sign in again to continue.',
     loginAgain: 'Sign in again',
-  },
-  i18nMigration: {
-    admin: {
-      imageCropper: {
-        loadFailed: 'Image failed to load and cannot be cropped. Close and choose again, or use another image.',
-      },
-      media: {
-        imageUploadHint: 'Supports JPG / PNG / WebP, up to 10MB (auto-compressed)',
-        videoUploadHint: 'Supports MP4 / WebM / MOV, up to 200MB; only the first frame is extracted for preview',
-      },
-      taskCenter: {
-        viewAllTasks: 'View all tasks →',
-      },
-    },
-    common: {
-      confirmAdd: 'Confirm add',
-      errorState: {
-        message: 'Check your network connection and try again',
-        title: 'Loading failed',
-      },
-      imageLoadFailed: 'Image failed to load',
-      language: {
-        zh: '中文 (CN)',
-        zhShort: '中文',
-      },
-      pagination: {
-        pageSize: 'items · ',
-        perPage: ' per page',
-        total: 'Total',
-      },
-      reload: 'Reload',
-      retry: 'Retry',
-    },
-    store: {
-      chat: {
-        cartShare: '🛒 Cart share',
-        consultProduct: 'Ask about this product',
-        delivered: 'Delivered',
-        read: 'Read',
-        relatedOrder: 'Related order',
-        sendToAgent: 'Send to agent',
-        sending: 'Sending…',
-        viewOrder: 'View order',
-        viewProduct: 'View product',
-      },
-    },
   },
 }
 

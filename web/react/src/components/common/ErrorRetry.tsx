@@ -71,7 +71,7 @@ export default function ErrorRetry({
       <Icon>!</Icon>
       <Message>{message}</Message>
       {detail && <Detail>{detail}</Detail>}
-      {onRetry && <RetryButton onClick={onRetry}>{t('i18nMigration.common.retry')}</RetryButton>}
+      {onRetry && <RetryButton onClick={onRetry}>{t('common.retry')}</RetryButton>}
     </Container>
   );
 }

@@ -392,7 +392,7 @@ export default function AdminProducts() {
     setDeleteTarget(id)
   }, [items])
   const onSubmitAudit = useCallback((id: number) => {
-    adminAPI.submitAudit(id).then(fetchProducts).catch(() => setError(t('admin.products.submitFailed')))
+    adminAPI.submitAudit(id).then(fetchProducts).catch(() => setError(t('admin.applications.submitFailed')))
   }, [fetchProducts, t])
 
   /* 批量操作：BulkActionBar 风险分级确认后执行 */

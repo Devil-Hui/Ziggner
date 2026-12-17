@@ -138,7 +138,6 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       listeners.delete(fn)
       Object.values(timers.current).forEach(clearTimeout)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const dismiss = (id: number) => {

@@ -771,7 +771,7 @@ export default function AdminGroups() {
               ? t('admin.groups.createAnother')
               : creatingAdmin
                 ? t('admin.groups.creating')
-                : t('admin.groups.createAdmin')
+                : t('admin.rbac.createAdmin')
         }
         loading={creatingAdmin}
         cancelText={t('common.cancel')}
@@ -1008,7 +1008,7 @@ export default function AdminGroups() {
           onOk={handleAddMember}
         >
           <FormGroup>
-            <Label>{t('admin.groups.accountNoLabel')}</Label>
+            <Label>{t('admin.rbac.accountNoLabel')}</Label>
             <Input
               value={addMemberAccountNo}
               onChange={(e) => setAddMemberAccountNo(e.target.value)}

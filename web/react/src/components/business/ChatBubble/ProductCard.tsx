@@ -258,7 +258,7 @@ export default function ProductCard({
           {displayImgErr ? (
             <BrokenImgPlaceholder>
               <BrokenImageIcon />
-              {t('i18nMigration.common.imageLoadFailed')}
+              {t('common.imageLoadFailed')}
             </BrokenImgPlaceholder>
           ) : (
             <ThumbImg
@@ -283,14 +283,14 @@ export default function ProductCard({
       </Body>
       <Actions>
         <ActionBtn $primary onClick={() => navigate(`/product/${product.id}`)}>
-          {t('i18nMigration.store.chat.viewProduct')}
+          {t('store.chat.viewProduct')}
         </ActionBtn>
         <ActionBtn onClick={() => {
           if (product.order_no) {
             navigate(`/order/${product.order_no}`)
           }
         }}>
-          {t('i18nMigration.store.chat.viewOrder')}
+          {t('store.chat.viewOrder')}
         </ActionBtn>
       </Actions>
     </Card>

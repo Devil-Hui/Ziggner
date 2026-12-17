@@ -243,7 +243,7 @@ export function TaskCenter() {
             )}
           </List>
           <Footer onClick={() => { setOpen(false); navigate('/admin/tasks') }}>
-            {t('i18nMigration.admin.taskCenter.viewAllTasks')}
+            {t('admin.taskCenter.viewAllTasks')}
           </Footer>
         </Panel>
       )}
