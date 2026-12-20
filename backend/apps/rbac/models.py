@@ -65,6 +65,16 @@ class UserRole(models.Model):
     def __str__(self) -> str:
         return f'{self.user_id} → {self.role}'
 
+    def clean(self) -> None:
+        """role 必须是已注册角色；未知角色不得落库（否则矩阵与判定都无法解释它）。"""
+        if self.role not in Role.values:
+            raise ValidationError({'role': f'未注册的角色: {self.role}'})
+
+    def save(self, *args, **kwargs):
+        # 在 save 层校验，保证无论从 admin、API 还是脚本写入都不会落入非法 role
+        self.clean()
+        return super().save(*args, **kwargs)
+
 
 class RolePermission(models.Model):
     """角色被授予的权限点。perm_code 必须存在于 constants.PERMISSIONS。

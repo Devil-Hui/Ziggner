@@ -28,6 +28,15 @@ class Role(models.TextChoices):
 #: 无任何 UserRole 记录时的兜底角色
 DEFAULT_ROLE = Role.CUSTOMER
 
+#: 不可通过授权矩阵（PUT /rbac/matrix）配置权限的角色。
+#:
+#: superadmin —— 拥有全部权限，判定时短路放行，无需也不可授权。
+#: customer   —— 兜底角色：get_user_roles() 在用户没有任何 UserRole 行时
+#:               会回退到它。往兜底角色上授权 = 给**全站所有普通用户**
+#:               集体提权（实测：授权后无角色用户即获得 goods.spu.write）。
+#:               因此它必须与 superadmin 一样被排除在可授权角色之外。
+NON_GRANTABLE_ROLES = frozenset({Role.SUPERADMIN.value, Role.CUSTOMER.value})
+
 
 class Perm(NamedTuple):
     """一个权限点。domain 用于运维清单分组展示。"""
@@ -156,4 +165,11 @@ DEFAULT_ROLE_PERMS: dict[str, frozenset[str]] = {
     Role.ADMIN_LEADER.value: frozenset(_ADMIN_LEADER_PERMS),
     Role.ADMIN_MEMBER.value: _ADMIN_MEMBER_PERMS,
     Role.CUSTOMER.value: frozenset(),
+}
+
+#: 角色 → 权限点 的**唯一真源**。前端契约测试以此为准（backend/tests/test_rbac_matrix.py）。
+#: 任何角色新增/删除/改权限点，必须先改这里，再改 DEFAULT_ROLE_PERMS。
+ROLE_PERMISSION_MATRIX: dict[str, frozenset[str]] = {
+    Role.SUPERADMIN.value: frozenset(ALL_PERM_CODES),
+    **DEFAULT_ROLE_PERMS,
 }

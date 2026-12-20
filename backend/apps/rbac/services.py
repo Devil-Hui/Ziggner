@@ -190,7 +190,10 @@ def get_user_perms(user) -> frozenset[str]:
     """
     用户的权限点并集。结果挂在 user 实例上，同一请求内多次判断只算一次。
 
-    superadmin（Django is_superuser）拥有全部权限，不查表。
+    superadmin 拥有全部权限。superadmin 的判定**只有一个口径**：
+    Django is_superuser **或** RBAC 角色行 superadmin，二者等价。
+    （此前只有 is_superuser 短路，导致"名义超管"能过 IsSuperAdmin 守卫
+      却被 HasPerm 全量拒绝 —— 两套口径互相打架。）
     """
     if not getattr(user, 'is_authenticated', False):
         return frozenset()
@@ -199,7 +202,7 @@ def get_user_perms(user) -> frozenset[str]:
     if cached is not None:
         return cached
 
-    if getattr(user, 'is_superuser', False):
+    if getattr(user, 'is_superuser', False) or Role.SUPERADMIN.value in get_user_roles(user):
         perms = ALL_PERM_CODES
     else:
         role_perms = get_role_perms()
@@ -215,11 +218,9 @@ def get_user_perms(user) -> frozenset[str]:
 
 
 def has_perm(user, code: str) -> bool:
-    """全站权限判断的唯一入口。"""
+    """全站权限判断的唯一入口。superadmin 判定口径见 get_user_perms（只有一处）。"""
     if not getattr(user, 'is_authenticated', False):
         return False
-    if getattr(user, 'is_superuser', False):
-        return True
     return code in get_user_perms(user)
 
 

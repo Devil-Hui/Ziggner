@@ -11,32 +11,44 @@
 from django.contrib.auth.models import User
 from django.db import transaction
 from django.db.models import Q
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from apps.rbac.constants import (
     ALL_PERM_CODES,
     DEFAULT_ROLE,
+    NON_GRANTABLE_ROLES,
     PERMISSIONS,
     Role,
 )
 from apps.rbac.models import RolePermission, UserRole
 from apps.rbac.permissions import HasPerm
-from apps.rbac.services import get_role_perms, invalidate_all, invalidate_user
+from apps.rbac.services import (
+    get_role_perms,
+    get_user_perms,
+    get_user_roles,
+    invalidate_all,
+    invalidate_user,
+)
 from apps.users.tokens import rotate_user_stamp
 from utils.api_base_view import BaseApiView
 from utils.api_base_pagination import safe_int
 
-#: 由 AdminGroupMember 派生，不可手工指派 —— 否则两处数据会打架
-# admin_leader / admin_member 既可由管理组成员身份自动派生（见 apps.goods.signals），
-# 也允许超管在「创建管理员」时直接指派（满足五身份开通需求），故不再作为"仅派生"角色。
-DERIVED_ROLES = frozenset()
+#: 由 AdminGroupMember 派生，**不可手工指派** —— 手工指派与派生会互相覆盖：
+#: goods.signals._resync_admin_roles 每次组成员变动都会重算并删除"不再由组推导"的
+#: admin_leader / admin_member 行。手工指派出来的 admin_leader 在下一次组变动时
+#: 就会被静默删掉（实测：手工指派 admin_leader 后加入组 → 角色变成 admin_member）。
+#: 因此这两个角色的**唯一所有者是 AdminGroupMember**（组长/组员），RBAC 矩阵只管
+#: 它们被授予哪些权限点，不管谁能当组长。
+DERIVED_ROLES = frozenset({
+    Role.ADMIN_LEADER.value,
+    Role.ADMIN_MEMBER.value,
+})
 
 #: 可手工指派的角色。customer 是兜底默认值，不需要落行。
 ASSIGNABLE_ROLES = frozenset({
     Role.SUPERADMIN.value,
     Role.OPS.value,
-    Role.ADMIN_LEADER.value,
-    Role.ADMIN_MEMBER.value,
 })
 
 MAX_PAGE_SIZE = 100
@@ -87,8 +99,13 @@ class RoleMatrixView(BaseApiView):
             'grants': {
                 role: sorted(grants.get(role, ()))
                 for role in (r.value for r in Role)
-                if role != Role.SUPERADMIN.value
+                if role not in NON_GRANTABLE_ROLES
             },
+            # 可在矩阵里编辑权限的角色。customer 是兜底角色（见 NON_GRANTABLE_ROLES），
+            # 授权它 = 给全站普通用户提权，因此不出现在可编辑列表里。
+            'editable_roles': [
+                r.value for r in Role if r.value not in NON_GRANTABLE_ROLES
+            ],
             'superadmin_implicit': True,
             # 库里有、代码里已删除的权限点，判定时被忽略，此处显式暴露给运维
             'orphaned': sorted(stored - ALL_PERM_CODES),
@@ -102,6 +119,12 @@ class RoleMatrixView(BaseApiView):
             return _bad_request(f'未知角色: {role}')
         if role == Role.SUPERADMIN.value:
             return _bad_request('超级管理员拥有全部权限，无需也不可授权')
+        if role == DEFAULT_ROLE.value:
+            # 兜底角色：任何没有 UserRole 行的用户都会被判成它。
+            # 往它上面授权 = 给全站普通用户集体提权，必须拒绝。
+            return _bad_request(
+                '兜底角色（普通用户）不可授权：它对所有未分配角色的用户生效'
+            )
         if not isinstance(codes, list):
             return _bad_request('perm_codes 必须是数组')
 
@@ -154,7 +177,7 @@ class UserRoleListView(BaseApiView):
         total = qs.count()
         page = max(1, safe_int(request.query_params.get('page'), 1))
         size = min(MAX_PAGE_SIZE, max(1, safe_int(request.query_params.get('size'), 20)))
-        rows = qs.prefetch_related('rbac_roles')[(page - 1) * size: page * size]
+        rows = qs.prefetch_related('rbac_roles', 'profile')[(page - 1) * size: page * size]
 
         return Response({
             'count': total,
@@ -162,7 +185,9 @@ class UserRoleListView(BaseApiView):
             'size': size,
             'results': [
                 {
-                    'account_no': getattr(u.profile, 'account_no', '') or '',
+                    # profile 可能不存在（未注册资料的用户）→ 不能直接取 u.profile.account_no，
+                    # 否则整个运维核查列表 500（实测：无 profile 的用户会让此端点崩）。
+                    'account_no': getattr(getattr(u, 'profile', None), 'account_no', '') or '',
                     'username': u.username,
                     'email': u.email,
                     'is_active': u.is_active,
@@ -172,6 +197,30 @@ class UserRoleListView(BaseApiView):
                 }
                 for u in rows
             ],
+        })
+
+
+class MyPermissionsView(BaseApiView):
+    """当前登录用户的**有效**角色与权限点。
+
+    这是前端权限判定的**唯一真源**：前端不再自行维护一套权限码表，
+    而是直接读这里返回的 codes（与后端 HasPerm 判定用的是同一份数据）。
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+        roles = sorted(get_user_roles(user))
+        perms = sorted(get_user_perms(user))
+        return Response({
+            'roles': roles,
+            'permissions': perms,
+            # 前端角色枚举与后端角色枚举一一对应，避免"前端 leader / 后端 admin_leader"两套命名
+            'is_superadmin': Role.SUPERADMIN.value in roles,
+            'is_ops': Role.OPS.value in roles,
+            'is_admin_leader': Role.ADMIN_LEADER.value in roles,
+            'is_admin_member': Role.ADMIN_MEMBER.value in roles,
         })
 
 
