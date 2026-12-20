@@ -1842,6 +1842,7 @@ const en = {
       confirmCancel: 'Confirm Cancel',
       cancelSuccess: 'Order cancelled successfully',
       cancelFailed: 'Failed to cancel order',
+      afterSaleSubmitted: 'After-sale request submitted. Refund opens after approval.',
       refundPrompt: 'Please describe the reason for the refund request.',
       refundTitle: 'Refund Status',
       refundStatus: {

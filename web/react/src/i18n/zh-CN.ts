@@ -1841,6 +1841,7 @@ const zhCN = {
       confirmCancel: '确认取消',
       cancelSuccess: '订单已取消',
       cancelFailed: '取消订单失败',
+      afterSaleSubmitted: '售后申请已提交，审核通过后开放退款',
       refundPrompt: '请说明退款原因。',
       refundTitle: '退款进度',
       refundStatus: {

@@ -107,6 +107,13 @@ export const orderAPI = {
   detail: (orderNo: string) =>
     get<Order>(`/order/${orderNo}/`),
 
+  /** 申请售后单（退款/退货/换货）—— 退款的合法前置流程 */
+  applyAfterSale: (orderNo: string, payload: {
+    type: 'return' | 'exchange' | 'reship'
+    reason: string
+    amount: number
+  }) => post(`/order/${orderNo}/aftersale/`, payload),
+
   // ── Admin ──
   adminList: (params: AdminOrderListParams = {}) =>
     get('/order/admin/list/', params as Record<string, unknown>),

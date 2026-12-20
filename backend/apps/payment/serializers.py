@@ -40,15 +40,17 @@ class CreateRefundSerializer(serializers.Serializer):
 
 
 class RefundStatusSerializer(serializers.ModelSerializer):
-    """退款状态查询序列化器"""
-    refund_no = serializers.CharField()
-    amount = serializers.DecimalField(max_digits=10, decimal_places=2)
-    reason = serializers.CharField()
-    status = serializers.CharField()
+    """退款状态查询序列化器（唯一契约：前端按本字段集消费）"""
+    refund_no = serializers.CharField(read_only=True)
+    order_no = serializers.CharField(source='payment.order.order_no', read_only=True)
+    payment_no = serializers.CharField(source='payment.payment_no', read_only=True)
+    amount = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
+    reason = serializers.CharField(read_only=True)
+    status = serializers.CharField(read_only=True)
     status_display = serializers.SerializerMethodField()
-    gateway_refund_id = serializers.CharField()
-    created_at = serializers.DateTimeField()
-    updated_at = serializers.DateTimeField()
+    gateway_refund_id = serializers.CharField(read_only=True)
+    created_at = serializers.DateTimeField(read_only=True)
+    updated_at = serializers.DateTimeField(read_only=True)
 
     def get_status_display(self, obj):
         status_map = {
@@ -61,8 +63,8 @@ class RefundStatusSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = RefundLog
-        fields = ['refund_no', 'amount', 'reason', 'status', 'status_display',
-                 'gateway_refund_id', 'created_at', 'updated_at']
+        fields = ['refund_no', 'order_no', 'payment_no', 'amount', 'reason', 'status',
+                  'status_display', 'gateway_refund_id', 'created_at', 'updated_at']
 
 
 class PaymentStatusSerializer(serializers.Serializer):

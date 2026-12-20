@@ -24,13 +24,18 @@ export interface PaymentStatusResult {
   currency: string | null
 }
 
+/** 与后端 RefundStatusSerializer 字段集一一对应（唯一契约） */
 export interface RefundResult {
-  id: number
+  refund_no: string
+  order_no: string
   payment_no: string
-  amount: number
-  status: string
+  amount: string
   reason: string
+  status: string
+  status_display: string
+  gateway_refund_id: string
   created_at: string
+  updated_at: string
 }
 
 export interface RefundListResult {

@@ -8,6 +8,9 @@ import { publicAPI } from '../../api/public';
 import Button from '../../components/common/Button/Button';
 import { Color, Radius, Spacing, FontSize } from '../../theme/tokens';
 import { getOrderAmounts, getOrderItemImage, markOrderCancelled } from './orderDetailView';
+import {
+  canApplyAfterSale, canCancelOrder, refundsForOrder, type RefundListItem,
+} from './orderActions';
 
 interface OrderDetailProps {}
 
@@ -17,7 +20,7 @@ const OrderDetail: React.FC<OrderDetailProps> = () => {
   const { t } = useTranslation();
   const { format } = useCurrency();
   const [order, setOrder] = useState<Order | null>(null);
-  const [refunds, setRefunds] = useState<any[]>([]);
+  const [refunds, setRefunds] = useState<RefundListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -79,18 +82,21 @@ const OrderDetail: React.FC<OrderDetailProps> = () => {
     }
   };
 
-  // ── Request Refund ──
+  // ── Request Refund：走合法售后单流程（后端要求先有已批准售后单，直接退款必 403）──
   const handleRequestRefund = async () => {
-    if (!refundReason.trim()) return;
+    if (!refundReason.trim() || !order) return;
     setActionLoading(true);
     setActionMsg('');
     try {
-      await publicAPI.requestRefund(order_no!, refundReason);
-      setActionMsg(t('store.payment.refundSuccess'));
+      await orderAPI.applyAfterSale(order_no!, {
+        type: 'return',
+        reason: refundReason,
+        amount: Number(order.actual_amount),
+      });
+      setActionMsg(t('store.orderDetail.afterSaleSubmitted'));
       setActionMsgType('success');
       setRefundDialogOpen(false);
       setRefundReason('');
-      await loadRefunds();
     } catch (err: any) {
       setActionMsg(err?.response?.data?.detail || err?.message || t('store.payment.refundFailed'));
       setActionMsgType('error');
@@ -114,15 +120,15 @@ const OrderDetail: React.FC<OrderDetailProps> = () => {
     return map[status] || Color.text.muted;
   };
 
-  // Determine which actions are available
-  const canCancel = order && !['cancelled', 'completed', 'delivered', 'shipped'].includes(order.status);
-  const canRefund = order && ['paid', 'shipped', 'delivered'].includes(order.status);
+  // 操作可见性与后端状态机同源（orderActions.ts）；paid 不再显示必 403 的取消/退款按钮。
+  const canCancel = order ? canCancelOrder(order.status) : false;
+  const canRefund = order ? canApplyAfterSale(order.status) : false;
 
   if (loading) return <div className="loading">{t('common.loading')}</div>;
   if (error) return <div className="error">{error}</div>;
   if (!order) return <div className="empty">{t('store.orderDetail.notFound')}</div>;
 
-  const orderRefunds = refunds.filter((r: any) => r.payment?.order_no === order_no);
+  const orderRefunds = refundsForOrder(refunds, order_no ?? '');
   const amounts = getOrderAmounts(order);
   const shippingAddress = order.shipping_address || {};
 
