@@ -21,11 +21,15 @@ ATTR_RE = re.compile(
 )
 ENGLISH_RE = re.compile(r'[A-Za-z]{3,}')
 TECHNICAL_RE = re.compile(r'^(?:[A-Z0-9._/-]+|e\.g\..*|ZG-[^ ]*)$')
+# 只接受像自然语言的片段；代码符号会把 `=>`、`??`、数组、赋值等误当成文案。
+TEXTUAL_RE = re.compile(r"^[A-Za-z0-9\u4e00-\u9fff][A-Za-z0-9\u4e00-\u9fff \u3001\uff0c.,'’!?:\-–—/()%&+]*$")
 
 
 def valid(value: str) -> bool:
     stripped = value.strip()
     if not stripped or not ENGLISH_RE.search(stripped):
+        return False
+    if not TEXTUAL_RE.match(stripped):
         return False
     if TECHNICAL_RE.match(stripped):
         return False

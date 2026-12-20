@@ -133,6 +133,16 @@
     },
     {
       "kind": "ble001",
+      "key": "backend/scripts/check_gates.py#1",
+      "file": "backend/scripts/check_gates.py",
+      "line": 101,
+      "risk": "low",
+      "reason": "元门禁捕获注入失败并上报，不影响门禁判定本身",
+      "fix_pr": "PR-CI-1",
+      "status": "accepted-broad"
+    },
+    {
+      "kind": "ble001",
       "key": "backend/scripts/notify_dingtalk.py#1",
       "file": "backend/scripts/notify_dingtalk.py",
       "line": 74,
