@@ -343,6 +343,9 @@ class SPU(models.Model):
             models.Index(fields=['category', 'status']),
             models.Index(fields=['status']),
             models.Index(fields=['deleted_at']),
+            models.Index(fields=['deleted_at', 'status', 'id'], name='idx_spu_del_status_id'),
+            models.Index(fields=['deleted_at', 'category_id', 'id'], name='idx_spu_del_cat_id'),
+            models.Index(fields=['deleted_at', 'brand_id', 'id'], name='idx_spu_del_brand_id'),
         ]
         constraints = [
             # D1 修复：SUBMITTED 状态必须有关联提交人，杜绝审核页「提交人 -」
@@ -624,6 +627,7 @@ class SKU(models.Model):
         indexes = [
             models.Index(fields=['spu', 'shelf_status']),
             models.Index(fields=['spu', 'stock']),
+            models.Index(fields=['sku_code'], name='idx_sku_code'),
         ]
 
     def __str__(self):

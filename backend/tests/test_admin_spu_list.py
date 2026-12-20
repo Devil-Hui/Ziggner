@@ -8,7 +8,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from rest_framework.test import APIClient
 
-from apps.goods.models import Brand, Category, ProductMedia, SPU, SPUStatus
+from apps.goods.models import Brand, Category, ProductMedia, SKU, SPU, SPUStatus
 
 pytestmark = pytest.mark.integration
 
@@ -56,3 +56,52 @@ class AdminSPUListRegressionTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data['total'], 0)
         self.assertEqual(response.data['items'], [])
+
+    def _seed_rows(self, count=5):
+        brand = Brand.objects.create(name='Perf Brand')
+        category = Category.objects.create(name='Perf Category')
+        return [
+            SPU.objects.create(
+                name=f'Perf SPU {i:03d}',
+                brand=brand,
+                category=category,
+                status=SPUStatus.ON_SALE,
+            )
+            for i in range(count)
+        ]
+
+    def test_page_size_is_capped(self):
+        self._seed_rows(3)
+        response = self.client.get(ADMIN_SPU_LIST_URL, {'page': 1, 'page_size': 10000})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['page_size'], 100)
+        self.assertEqual(len(response.data['items']), 3)
+
+    def test_cursor_pagination_keeps_filter_sort_and_order(self):
+        rows = self._seed_rows(5)
+        response = self.client.get(ADMIN_SPU_LIST_URL, {
+            'cursor': rows[-1].id, 'page_size': 2, 'sort': 'id', 'order': 'desc',
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([item['id'] for item in response.data['items']], [rows[3].id, rows[2].id])
+        self.assertTrue(response.data['has_more'])
+        self.assertIsNotNone(response.data['next_cursor'])
+
+    def test_server_side_sort(self):
+        rows = self._seed_rows(3)
+        response = self.client.get(ADMIN_SPU_LIST_URL, {
+            'page': 1, 'page_size': 10, 'sort': 'name', 'order': 'asc',
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([item['id'] for item in response.data['items']], [r.id for r in rows])
+
+    def test_q_matches_name_and_sku_code(self):
+        rows = self._seed_rows(2)
+        SKU.objects.create(spu=rows[0], sku_code='UNIQUE-SKU-1', price='10.00')
+        response = self.client.get(ADMIN_SPU_LIST_URL, {'q': 'UNIQUE-SKU-1'})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([item['id'] for item in response.data['items']], [rows[0].id])
