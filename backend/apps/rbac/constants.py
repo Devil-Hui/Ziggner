@@ -38,6 +38,36 @@ DEFAULT_ROLE = Role.CUSTOMER
 NON_GRANTABLE_ROLES = frozenset({Role.SUPERADMIN.value, Role.CUSTOMER.value})
 
 
+#: 可登录后台管理面板（/admin）的角色。
+#:
+#: ops（运维）在此名单内：它只持有 *.read 权限点，是**只读审计角色** ——
+#: 可进后台看数据，但任何写操作在后端一律 403（见 apps/rbac/permissions.py
+#: 与各域的 is_ops 分支）。此前该名单漏了 ops，导致 ops 永远拿不到会话、
+#: 已分配的只读权限与前端路由全部变成死代码。
+ADMIN_PANEL_ROLES = frozenset({
+    Role.SUPERADMIN.value,
+    Role.OPS.value,
+    Role.ADMIN_LEADER.value,
+    Role.ADMIN_MEMBER.value,
+})
+
+
+#: 只读角色：只允许持有 `*.read` 权限点。
+#:
+#: ops（运维）是**只读审计角色** —— 可进后台看数据，任何写操作一律 403。
+#: 这条约束是**代码级不变量**，不是"默认配置恰好如此"的约定：
+#:   1. services.get_role_perms() 过滤掉只读角色的非 read 权限点（脏数据也不生效）；
+#:   2. views.RoleMatrixView.put() 拒绝给只读角色授予非 read 权限点（400）；
+#:   3. 前端 web/react/src/permissions/gating.ts 与后端同一套 *.read 规则。
+#: 想要"能写的运维"，应新建一个可写角色，而不是给 ops 开口子。
+READONLY_ROLES = frozenset({Role.OPS.value})
+
+
+def is_readonly_role(role: str) -> bool:
+    """该角色是否被限制为只读（只能持有 *.read 权限点）。"""
+    return role in READONLY_ROLES
+
+
 class Perm(NamedTuple):
     """一个权限点。domain 用于运维清单分组展示。"""
 
@@ -101,6 +131,11 @@ PERM_MAP: dict[str, Perm] = {p.code: p for p in PERMISSIONS}
 
 #: 所有合法 code 集合
 ALL_PERM_CODES: frozenset[str] = frozenset(PERM_MAP)
+
+#: 只读角色可持有的权限点 = 所有以 `.read` 结尾的权限点。
+READ_PERM_CODES: frozenset[str] = frozenset(
+    c for c in ALL_PERM_CODES if c.endswith('.read')
+)
 
 
 def is_valid_perm(code: str) -> bool:

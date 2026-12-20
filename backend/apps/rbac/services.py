@@ -16,7 +16,9 @@ from apps.rbac.constants import (
     ALL_PERM_CODES,
     DEFAULT_ROLE,
     DEFAULT_ROLE_PERMS,
+    READ_PERM_CODES,
     Role,
+    is_readonly_role,
 )
 from utils.cache import Cache
 from utils.exception_logging import log_swallowed_exception
@@ -57,6 +59,19 @@ def invalidate_all() -> None:
 
 # ==================== 加载 ====================
 
+def _apply_readonly_guard(mapping: dict[str, frozenset[str]]) -> dict[str, frozenset[str]]:
+    """只读角色（ops）只保留 *.read 权限点。
+
+    这是"ops 恒为只读"的**判定侧**兜底：即使 DB 里被写入了脏数据
+    （例如历史脚本给 ops 授权了 goods.spu.write），过滤后也不生效。
+    写入侧另有拦截：views.RoleMatrixView.put() 拒绝给只读角色授予写权限点。
+    """
+    return {
+        role: (codes & READ_PERM_CODES if is_readonly_role(role) else codes)
+        for role, codes in mapping.items()
+    }
+
+
 def _load_role_perms() -> dict[str, frozenset[str]]:
     """从 DB 读取角色权限矩阵。表为空时回退到默认授权，避免误清空导致全站锁死。"""
     from apps.rbac.models import RolePermission
@@ -67,14 +82,17 @@ def _load_role_perms() -> dict[str, frozenset[str]]:
 
     if not mapping:
         logger.warning('rbac_role_permission 为空，回退到 DEFAULT_ROLE_PERMS')
-        return dict(DEFAULT_ROLE_PERMS)
+        return _apply_readonly_guard(dict(DEFAULT_ROLE_PERMS))
 
     # 幽灵权限自检：库里有、代码里已删除的 code。不阻断，只告警。
     orphans = {c for codes in mapping.values() for c in codes} - ALL_PERM_CODES
     if orphans:
         logger.warning('rbac 发现未注册的权限点（将被忽略）: %s', sorted(orphans))
 
-    return {role: frozenset(codes) for role, codes in mapping.items()}
+    return {
+        role: frozenset(codes)
+        for role, codes in _apply_readonly_guard(mapping).items()
+    }
 
 
 def get_role_perms() -> dict[str, frozenset[str]]:
@@ -83,7 +101,10 @@ def get_role_perms() -> dict[str, frozenset[str]]:
     key = f'role_perms:v{version}'
     cached = _cache.get_json(key)
     if cached is not None:
-        return {role: frozenset(codes) for role, codes in cached.items()}
+        return {
+            role: frozenset(codes)
+            for role, codes in _apply_readonly_guard(cached).items()
+        }
 
     data = _load_role_perms()
     _cache.set_json(key, {role: sorted(codes) for role, codes in data.items()}, ROLE_PERM_TTL)
@@ -231,3 +252,17 @@ def has_role(user, role: str) -> bool:
     if getattr(user, 'is_superuser', False) and role == Role.SUPERADMIN.value:
         return True
     return role in get_user_roles(user)
+
+
+def has_any_role(user, roles) -> bool:
+    """是否拥有 roles 中任意一个角色。
+
+    后台面板准入等「多角色任一即可」的判定统一走这里，避免在视图里散落
+    `has_role(a) or has_role(b)` 造成名单漂移。
+    """
+    if not getattr(user, 'is_authenticated', False):
+        return False
+    if getattr(user, 'is_superuser', False) and Role.SUPERADMIN.value in roles:
+        return True
+    user_roles = get_user_roles(user)
+    return any(role in user_roles for role in roles)

@@ -133,16 +133,14 @@ class AdminLoginView(PublicApiView):
             _logger.warning('[AdminLogin] FAIL: no user for username=%r', username)
             return Response({'detail': '用户名不正确'}, status=status.HTTP_401_UNAUTHORIZED)
 
-        # 后台访问资格：超管 / 管理组组长 / 管理组组员（RBAC 角色）。
+        # 后台访问资格：由 RBAC 单一真源 ADMIN_PANEL_ROLES 决定。
+        # superadmin / ops（只读审计）/ 组长 / 组员 均可登录；
+        # 普通用户（customer）不在名单内，拿不到后台会话。
         # 组长/组员由 AdminGroupMember 派生 admin_leader / admin_member 角色，
         # 不再依赖 Django is_staff（is_staff 会开放 Django admin，权限面过大）。
-        from apps.rbac.constants import Role
-        from apps.rbac.services import has_role
-        if not (
-            has_role(user, Role.SUPERADMIN.value)
-            or has_role(user, Role.ADMIN_LEADER.value)
-            or has_role(user, Role.ADMIN_MEMBER.value)
-        ):
+        from apps.rbac.constants import ADMIN_PANEL_ROLES
+        from apps.rbac.services import has_any_role
+        if not has_any_role(user, ADMIN_PANEL_ROLES):
             _logger.warning('[AdminLogin] FAIL: no backend role for username=%r', username)
             return Response({'detail': '用户名不正确'}, status=status.HTTP_401_UNAUTHORIZED)
 

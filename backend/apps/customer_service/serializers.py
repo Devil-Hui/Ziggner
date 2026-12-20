@@ -7,6 +7,7 @@ from rest_framework import serializers
 from apps.rbac.services import has_role, has_perm
 from apps.rbac.constants import Role
 from .models import Conversation, Message
+from .policies import ConversationAccessPolicy
 from utils.exception_logging import log_swallowed_exception
 
 
@@ -37,6 +38,11 @@ def _cs_can_reply(conv, user) -> bool:
     if not user or not getattr(user, 'is_authenticated', False):
         return False
     if conv.status == 'closed':
+        return False
+    if ConversationAccessPolicy.is_ops(user):
+        # 只读运维：与 MessageView.post 的 403 保持一致。
+        # 此前这里落到「买家侧：永远可发」分支返回 True，前端据此不禁用输入框，
+        # 用户填完消息提交才被后端拒绝 —— 前后端判定矛盾。
         return False
     if not _cs_is_staff(user):          # 买家侧：永远可发
         return True

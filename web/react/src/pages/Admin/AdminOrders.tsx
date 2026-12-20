@@ -9,6 +9,8 @@ import { useTranslation } from '../../i18n'
 import { formatMoney } from '../../store/CurrencyContext'
 import { formatDateTime } from '../../utils/helpers'
 import { orderAPI, type OrderSummary, type ChannelStatsItem } from '../../api/order'
+import { useAdminAuth } from '../../store/AdminAuthContext'
+import { buildActionGate } from '../../permissions/gating'
 import {
   SmartDataTable,
   StatusBadge,
@@ -290,6 +292,9 @@ const PAGE_SIZE = 20
 
 export default function AdminOrders() {
   const { t } = useTranslation()
+  // 写操作 gating：与后端同一套权限码（ops 只读 → 发货/取消按钮不渲染）
+  const { role, permissionCodes, isSuperAdmin } = useAdminAuth()
+  const gate = buildActionGate(role, permissionCodes, isSuperAdmin)
 
   /* URL State：Tab / 订单筛选 / 售后筛选 / 分页（刷新不丢、可分享、Back 有效） */
   const [tab, setTab] = useUrlState<TabKey>('tab', 'orders')
@@ -550,12 +555,12 @@ export default function AdminOrders() {
       render: (_: unknown, r: OrderSummary) => (
         <RowActions onClick={(e) => e.stopPropagation()}>
           <Button size="sm" onClick={() => openDetail(r.order_no)}>{t('admin.orders.detail')}</Button>
-          {r.status === 'paid' && (
+          {r.status === 'paid' && gate.canShip && (
             <Button size="sm" variant="primary" disabled={busyNo === r.order_no} onClick={() => setTrackingTarget(r.order_no)}>
               {t('admin.orders.ship')}
             </Button>
           )}
-          {(r.status === 'pending_payment' || r.status === 'paid') && (
+          {(r.status === 'pending_payment' || r.status === 'paid') && gate.canCancel && (
             <Button size="sm" variant="danger" disabled={busyNo === r.order_no} onClick={() => setCancelTarget(r.order_no)}>
               {t('admin.orders.cancel')}
             </Button>
@@ -608,7 +613,7 @@ export default function AdminOrders() {
       hideable: false,
       render: (_: unknown, r: AfterSaleRow) => (
         <RowActions onClick={(e) => e.stopPropagation()}>
-          {r.status === 'pending_review' && (
+          {r.status === 'pending_review' && gate.canAfterSaleReview && (
             <>
               <Button size="sm" variant="primary" disabled={busyNo === r.after_sale_no} onClick={() => setRemarkTarget({ afterSaleNo: r.after_sale_no, action: 'approve' })}>
                 {t('admin.orders.approve')}
@@ -618,7 +623,7 @@ export default function AdminOrders() {
               </Button>
             </>
           )}
-          {r.status === 'approved' && (
+          {r.status === 'approved' && gate.canAfterSaleReview && (
             <Button size="sm" variant="primary" disabled={busyNo === r.after_sale_no} onClick={() => setRefundTarget(r.after_sale_no)}>
               {t('admin.orders.completeRefund')}
             </Button>

@@ -15,6 +15,8 @@ import { adminAPI, type RbacMatrix, type RbacUser, type RbacDomain } from '../..
 import PageHeader from '../../components/admin/common/PageHeader'
 import { useUrlState } from '../../hooks/useUrlState'
 import { useTranslation } from '../../i18n'
+import { useAdminAuth } from '../../store/AdminAuthContext'
+import { buildActionGate, isReadPerm, isReadonlyRole } from '../../permissions/gating'
 
 // ── Styled Components ──
 
@@ -246,6 +248,9 @@ const ToggleLabel = styled.span`
 
 export default function AdminRbac() {
   const { t } = useTranslation()
+  // 写操作 gating：ops 只有 rbac.matrix.read / rbac.user.read → 矩阵改不了、角色指派不了
+  const { role, permissionCodes, isSuperAdmin } = useAdminAuth()
+  const gate = buildActionGate(role, permissionCodes, isSuperAdmin)
   const [activeTab, setActiveTab] = useState<'matrix' | 'users'>('matrix')
 
   // Matrix state
@@ -354,6 +359,9 @@ export default function AdminRbac() {
 
   const togglePerm = (code: string) => {
     if (!selectedRole) return
+    if (!gate.canWriteMatrix) return
+    // 只读角色（ops）只允许持有 *.read 权限点 —— 与后端 RoleMatrixView.put 同一规则
+    if (isReadonlyRole(selectedRole) && !isReadPerm(code)) return
     setDraft((prev) => {
       const current = prev[selectedRole] || []
       const next = current.includes(code)
@@ -365,6 +373,7 @@ export default function AdminRbac() {
 
   const saveMatrix = async () => {
     if (!selectedRole) return
+    if (!gate.canWriteMatrix) return
     setSaving(true)
     try {
       const result = await adminAPI.updateRbacRole(selectedRole, draft[selectedRole] || [])
@@ -404,6 +413,7 @@ export default function AdminRbac() {
   }, [activeTab, fetchUsers])
 
   const openRoleEditor = (user: RbacUser) => {
+    if (!gate.canAssignRoles) return
     setEditingUser(user)
     // 只回填可手工指派的角色；派生角色（组长/组员）由管理组成员身份决定。
     setEditRoles(user.roles.filter((r) => assignableRoleOptions.some((o) => o.value === r)))
@@ -411,6 +421,7 @@ export default function AdminRbac() {
 
   const saveUserRoles = async () => {
     if (!editingUser) return
+    if (!gate.canAssignRoles) return
     setSavingUser(true)
     try {
       await adminAPI.updateUserRoles(editingUser.account_no, editRoles)
@@ -427,6 +438,7 @@ export default function AdminRbac() {
   /* ---- Create Admin（超管创建管理员账号） ---- */
 
   const openCreateAdmin = () => {
+    if (!gate.canCreateAdminUser) return
     setCreateForm(emptyCreateForm())
     setCreateErrors({})
     setCreatedAccountNo(null)
@@ -562,7 +574,9 @@ export default function AdminRbac() {
       title: '',
       width: '100px',
       render: (_val: unknown, record: RbacUser) => (
-        <ActionBtn onClick={() => openRoleEditor(record)}>{t('admin.rbac.editRoles')}</ActionBtn>
+        gate.canAssignRoles
+          ? <ActionBtn onClick={() => openRoleEditor(record)}>{t('admin.rbac.editRoles')}</ActionBtn>
+          : null
       ),
     },
   ]
@@ -616,6 +630,10 @@ export default function AdminRbac() {
                           <input
                             type="checkbox"
                             checked={(draft[selectedRole] || []).includes(perm.code)}
+                            disabled={
+                              !gate.canWriteMatrix
+                              || (isReadonlyRole(selectedRole) && !isReadPerm(perm.code))
+                            }
                             onChange={() => togglePerm(perm.code)}
                           />
                           <span className="check">✓</span>
@@ -626,9 +644,11 @@ export default function AdminRbac() {
                     </PermGrid>
                   </DomainSection>
                 ))}
-                <SaveBtn onClick={saveMatrix} disabled={saving || !selectedRole}>
-                  {t('admin.rbac.save')}
-                </SaveBtn>
+                {gate.canWriteMatrix && (
+                  <SaveBtn onClick={saveMatrix} disabled={saving || !selectedRole}>
+                    {t('admin.rbac.save')}
+                  </SaveBtn>
+                )}
               </>
             )}
           </MatrixPanel>
@@ -646,7 +666,9 @@ export default function AdminRbac() {
                 setPage('1')
               }}
             />
-            <SaveBtn onClick={openCreateAdmin}>{t('admin.rbac.createAdmin')}</SaveBtn>
+            {gate.canCreateAdminUser && (
+              <SaveBtn onClick={openCreateAdmin}>{t('admin.rbac.createAdmin')}</SaveBtn>
+            )}
           </div>
           <SmartDataTable<RbacUser>
             columns={userColumns}

@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import styled from 'styled-components'
 import { useTranslation } from '../../i18n'
 import { adminAPI, type EmailTemplateItem } from '../../api/admin'
+import { useAdminAuth } from '../../store/AdminAuthContext'
+import { buildActionGate } from '../../permissions/gating'
 import { Color, Radius, Shadow, FontSize, Spacing } from '../../theme/tokens'
 import { Input, PrimaryBtn as SaveBtn } from '../../components/admin/common/ui'
 import { ConfirmDialog } from '../../components/admin/design-system'
@@ -224,6 +226,8 @@ const ToolBtn = styled.button`
   color: ${Color.text.heading};
   &:hover { border-color: ${Color.primary}; color: ${Color.primary}; }
   &:active { background: ${Color.primary}1a; }
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
+  &:disabled:hover { border-color: ${Color.border.light}; color: ${Color.text.heading}; }
 `
 
 const Swatches = styled.div`
@@ -282,6 +286,10 @@ type ViewMode = 'edit' | 'preview' | 'code'
 
 const AdminEmailTemplates: React.FC = () => {
   const { t } = useTranslation()
+  // 写操作 gating：ops 只有 users.email_template.read → 保存/重置/编辑全部禁用
+  const { role, permissionCodes, isSuperAdmin } = useAdminAuth()
+  const gate = buildActionGate(role, permissionCodes, isSuperAdmin)
+  const canWrite = gate.canWriteEmailTemplate
   const [templates, setTemplates] = useState<EmailTemplateItem[]>([])
   const [activeType, setActiveType] = useState<string | null>(null)
   const [subject, setSubject] = useState('')
@@ -336,6 +344,8 @@ const AdminEmailTemplates: React.FC = () => {
   }
 
   const exec = (cmd: string, value?: string) => {
+    // 只读角色（ops）无 users.email_template.write：工具栏禁用，这里再兜一层
+    if (!canWrite) return
     editorRef.current?.focus()
     document.execCommand(cmd, false, value)
     syncFromCanvas()
@@ -343,6 +353,7 @@ const AdminEmailTemplates: React.FC = () => {
 
   const handleSave = async () => {
     if (!activeType) return
+    if (!canWrite) return
     setSaving(true)
     try {
       await adminAPI.updateEmailTemplate(activeType, {
@@ -360,6 +371,7 @@ const AdminEmailTemplates: React.FC = () => {
   }
 
   const handleReset = async (type: string) => {
+    if (!canWrite) return
     try {
       await adminAPI.resetEmailTemplate(type)
       setNotice({ msg: 'Restored to default', ok: true })
@@ -401,6 +413,7 @@ const AdminEmailTemplates: React.FC = () => {
         <SubjectInput
           placeholder={t('admin.emailTemplates.subject')}
           value={subject}
+          readOnly={!canWrite}
           onChange={e => setSubject(e.target.value)}
         />
 
@@ -410,7 +423,7 @@ const AdminEmailTemplates: React.FC = () => {
               <PreviewLabel>✏️ {t('admin.emailTemplates.canvasHint')}</PreviewLabel>
               <Canvas
                 ref={editorRef}
-                contentEditable
+                contentEditable={canWrite}
                 suppressContentEditableWarning
                 onInput={syncFromCanvas}
               />
@@ -426,6 +439,7 @@ const AdminEmailTemplates: React.FC = () => {
             <CodeArea
               value={htmlBody}
               onChange={e => setHtmlBody(e.target.value)}
+              readOnly={!canWrite}
               spellCheck={false}
             />
           )}
@@ -433,16 +447,20 @@ const AdminEmailTemplates: React.FC = () => {
 
         <BottomBar>
           <label style={{ fontSize: '0.88rem', display: 'flex', alignItems: 'center', gap: 6 }}>
-            <input type="checkbox" checked={isActive} onChange={e => setIsActive(e.target.checked)} />
+            <input type="checkbox" checked={isActive} disabled={!canWrite} onChange={e => setIsActive(e.target.checked)} />
             Active
           </label>
           <div style={{ flex: 1 }} />
-          <GhostBtn onClick={() => activeType && setResetTarget(activeType)}>
-            {t('admin.emailTemplates.resetToDefault')}
-          </GhostBtn>
-          <SaveBtn onClick={handleSave} disabled={saving}>
-            {saving ? 'Saving...' : 'Save'}
-          </SaveBtn>
+          {canWrite && (
+            <GhostBtn onClick={() => activeType && setResetTarget(activeType)}>
+              {t('admin.emailTemplates.resetToDefault')}
+            </GhostBtn>
+          )}
+          {canWrite && (
+            <SaveBtn onClick={handleSave} disabled={saving}>
+              {saving ? 'Saving...' : 'Save'}
+            </SaveBtn>
+          )}
         </BottomBar>
         <Hint>{t('admin.emailTemplates.placeholderNote')}</Hint>
       </EditorCol>
@@ -454,18 +472,18 @@ const AdminEmailTemplates: React.FC = () => {
         <Group>
           <GroupLabel>{t('admin.emailTemplates.typo')}</GroupLabel>
           <BtnRow>
-            <ToolBtn onClick={() => exec('formatBlock', 'H1')}>{t('admin.emailTemplates.h1')}</ToolBtn>
-            <ToolBtn onClick={() => exec('formatBlock', 'H2')}>{t('admin.emailTemplates.h2')}</ToolBtn>
-            <ToolBtn onClick={() => exec('formatBlock', 'P')}>{t('admin.emailTemplates.para')}</ToolBtn>
+            <ToolBtn disabled={!canWrite} onClick={() => exec('formatBlock', 'H1')}>{t('admin.emailTemplates.h1')}</ToolBtn>
+            <ToolBtn disabled={!canWrite} onClick={() => exec('formatBlock', 'H2')}>{t('admin.emailTemplates.h2')}</ToolBtn>
+            <ToolBtn disabled={!canWrite} onClick={() => exec('formatBlock', 'P')}>{t('admin.emailTemplates.para')}</ToolBtn>
           </BtnRow>
         </Group>
 
         <Group>
           <GroupLabel>{t('admin.emailTemplates.style')}</GroupLabel>
           <BtnRow>
-            <ToolBtn onClick={() => exec('bold')}><b>B</b></ToolBtn>
-            <ToolBtn onClick={() => exec('italic')}><i>I</i></ToolBtn>
-            <ToolBtn onClick={() => exec('underline')}><u>U</u></ToolBtn>
+            <ToolBtn disabled={!canWrite} onClick={() => exec('bold')}><b>B</b></ToolBtn>
+            <ToolBtn disabled={!canWrite} onClick={() => exec('italic')}><i>I</i></ToolBtn>
+            <ToolBtn disabled={!canWrite} onClick={() => exec('underline')}><u>U</u></ToolBtn>
           </BtnRow>
         </Group>
 
@@ -489,20 +507,20 @@ const AdminEmailTemplates: React.FC = () => {
         <Group>
           <GroupLabel>{t('admin.emailTemplates.align')}</GroupLabel>
           <BtnRow>
-            <ToolBtn onClick={() => exec('justifyLeft')}>⇤ {t('admin.emailTemplates.alignLeft')}</ToolBtn>
-            <ToolBtn onClick={() => exec('justifyCenter')}>↔ {t('admin.emailTemplates.alignCenter')}</ToolBtn>
-            <ToolBtn onClick={() => exec('justifyRight')}>⇥ {t('admin.emailTemplates.alignRight')}</ToolBtn>
+            <ToolBtn disabled={!canWrite} onClick={() => exec('justifyLeft')}>⇤ {t('admin.emailTemplates.alignLeft')}</ToolBtn>
+            <ToolBtn disabled={!canWrite} onClick={() => exec('justifyCenter')}>↔ {t('admin.emailTemplates.alignCenter')}</ToolBtn>
+            <ToolBtn disabled={!canWrite} onClick={() => exec('justifyRight')}>⇥ {t('admin.emailTemplates.alignRight')}</ToolBtn>
           </BtnRow>
         </Group>
 
         <Group>
           <GroupLabel>{t('admin.emailTemplates.insert')}</GroupLabel>
           <BtnRow>
-            <ToolBtn onClick={() => {
+            <ToolBtn disabled={!canWrite} onClick={() => {
               const url = window.prompt(t('admin.emailTemplates.imageUrlPrompt'))
               if (url) exec('insertImage', url)
             }}>{t('admin.emailTemplates.insertImage')}</ToolBtn>
-            <ToolBtn onClick={() => {
+            <ToolBtn disabled={!canWrite} onClick={() => {
               const txt = window.prompt(t('admin.emailTemplates.buttonTextPrompt'), t('admin.emailTemplates.viewDetails'))
               if (!txt) return
               const url = window.prompt(t('admin.emailTemplates.buttonUrlPrompt'), 'https://shop.ziggner.com')
@@ -510,8 +528,8 @@ const AdminEmailTemplates: React.FC = () => {
               exec('insertHTML',
                 `<div style="text-align:center;margin:14px 0"><a class="btn" href="${url}" style="background:${Color.primary};color:#fff;padding:10px 26px;border-radius:6px;text-decoration:none;font-weight:600;display:inline-block">${txt}</a></div>`)
             }}>{t('admin.emailTemplates.insertButton')}</ToolBtn>
-            <ToolBtn onClick={() => exec('insertHorizontalRule')}>{t('admin.emailTemplates.insertDivider')}</ToolBtn>
-            <ToolBtn onClick={() => exec('insertHTML', '<div style="height:16px"></div>')}>{t('admin.emailTemplates.insertSpacer')}</ToolBtn>
+            <ToolBtn disabled={!canWrite} onClick={() => exec('insertHorizontalRule')}>{t('admin.emailTemplates.insertDivider')}</ToolBtn>
+            <ToolBtn disabled={!canWrite} onClick={() => exec('insertHTML', '<div style="height:16px"></div>')}>{t('admin.emailTemplates.insertSpacer')}</ToolBtn>
           </BtnRow>
         </Group>
       </Palette>

@@ -12,7 +12,7 @@ import { adminAPI } from '../../api/admin';
 import { adminChatAPI, type ConversationSummary } from '../../api/chat'
 import { resolveMediaUrl } from '../../utils/mediaUrl';
 import { useAdminAuth } from '../../store/AdminAuthContext';
-import { PERM } from '../../permissions/perms';
+import { buildActionGate } from '../../permissions/gating';
 import { useTranslation } from '../../i18n';
 import { formatDateTime } from '../../utils/helpers';
 import { SuccessBtn as ApproveBtn, DangerBtn as RejectBtn } from '../../components/admin/common/ui';
@@ -356,8 +356,9 @@ const ChatPopupWrapper = styled.div`
 
 export default function AdminProductAudit() {
   const { t, lang } = useTranslation();
-  const { hasPermission } = useAdminAuth()
-  const canAudit = hasPermission(PERM.GOODS_SPU_AUDIT)
+  const { role, permissionCodes, isSuperAdmin } = useAdminAuth()
+  const gate = buildActionGate(role, permissionCodes, isSuperAdmin)
+  const canAudit = gate.canAuditProduct
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [spu, setSpu] = useState<SPUDetail | null>(null);

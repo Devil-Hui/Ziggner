@@ -7,6 +7,8 @@ import { adminAPI } from '../../api/admin'
 import type { ProductMediaItem } from '../../api/admin'
 import { useTranslation } from '../../i18n'
 import { useDebounceSubmit } from '../../hooks/useDebounceSubmit'
+import { useAdminAuth } from '../../store/AdminAuthContext'
+import { buildActionGate } from '../../permissions/gating'
 import { MediaManager } from '../../components/admin/common/MediaManager'
 import { Icon } from '../../components/admin/common/Icon'
 import {
@@ -1073,6 +1075,10 @@ export default function AdminProductForm() {
   const { id } = useParams()
   const navigate = useNavigate()
   const isEdit = !!id
+  // 写操作 gating：ops 只有 goods.spu.read → 保存/提交按钮禁用（后端也会 403）
+  const { role, permissionCodes, isSuperAdmin } = useAdminAuth()
+  const gate = buildActionGate(role, permissionCodes, isSuperAdmin)
+  const canWrite = gate.canWriteProduct
 
   // Basic fields
   const [name, setName] = useState('')
@@ -1360,6 +1366,7 @@ export default function AdminProductForm() {
   // ── Submit ──
 
   const doSubmit = async (submitForReview = false) => {
+    if (!canWrite) return
     if (!name.trim()) { setError(t('admin.productForm.productNameRequired')); return }
     if (!brandId) { setError(t('admin.productForm.brandRequired')); return }
     if (!categoryId) { setError(t('admin.productForm.categoryRequired')); return }
@@ -1634,12 +1641,16 @@ export default function AdminProductForm() {
           <Title>{isEdit ? t('admin.productForm.editTitle') : t('admin.productForm.createTitle')}</Title>
         </HeaderLeft>
         <HeaderActions>
-          <HeaderBtnSecondary type="button" disabled={isSaving || isSubmitting} onClick={handleSaveDraft}>
-            {isSaving ? <><SpinIcon><Icon name="refresh" size={12} /></SpinIcon> {t('admin.productForm.saveDraft')}</> : t('admin.productForm.saveDraft')}
-          </HeaderBtnSecondary>
-          <HeaderBtnPrimary type="button" disabled={isSaving || isSubmitting} onClick={handleSaveSubmit}>
-            {isSubmitting ? <><SpinIcon><Icon name="refresh" size={12} /></SpinIcon> {t('admin.productForm.saveAndSubmit')}</> : t('admin.productForm.saveAndSubmit')}
-          </HeaderBtnPrimary>
+          {canWrite && (
+            <HeaderBtnSecondary type="button" disabled={isSaving || isSubmitting} onClick={handleSaveDraft}>
+              {isSaving ? <><SpinIcon><Icon name="refresh" size={12} /></SpinIcon> {t('admin.productForm.saveDraft')}</> : t('admin.productForm.saveDraft')}
+            </HeaderBtnSecondary>
+          )}
+          {canWrite && (
+            <HeaderBtnPrimary type="button" disabled={isSaving || isSubmitting} onClick={handleSaveSubmit}>
+              {isSubmitting ? <><SpinIcon><Icon name="refresh" size={12} /></SpinIcon> {t('admin.productForm.saveAndSubmit')}</> : t('admin.productForm.saveAndSubmit')}
+            </HeaderBtnPrimary>
+          )}
           <HeaderBtnText type="button" onClick={() => navigate('/admin/products')}>
             {t('common.cancel')}
           </HeaderBtnText>

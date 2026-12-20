@@ -19,7 +19,9 @@ from apps.rbac.constants import (
     DEFAULT_ROLE,
     NON_GRANTABLE_ROLES,
     PERMISSIONS,
+    READ_PERM_CODES,
     Role,
+    is_readonly_role,
 )
 from apps.rbac.models import RolePermission, UserRole
 from apps.rbac.permissions import HasPerm
@@ -134,6 +136,21 @@ class RoleMatrixView(BaseApiView):
         unknown = sorted(set(codes) - ALL_PERM_CODES)
         if unknown:
             return _bad_request('存在未注册的权限点', unknown=unknown)
+
+        # 只读角色（ops）只允许持有 *.read 权限点。
+        # 写入侧拦截 + 判定侧过滤（services.get_role_perms）双保险：
+        # 让"运维只读"成为代码级不变量，而不是"默认配置恰好只读"。
+        if is_readonly_role(role):
+            forbidden = sorted(set(codes) - READ_PERM_CODES)
+            if forbidden:
+                # 错误信封只保留 message/detail（见 utils.exception_middleware），
+                # 因此把具体权限码写进 detail 文本，前端才能告诉用户哪几个点被拒。
+                return _bad_request(
+                    '只读角色（运维）不可被授予写权限点：'
+                    f'{", ".join(forbidden)}；如需可写的运维，请新建独立角色',
+                    role=role,
+                    forbidden=forbidden,
+                )
 
         wanted = set(codes)
         with transaction.atomic():

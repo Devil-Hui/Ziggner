@@ -12,6 +12,7 @@ import { Icon } from '../../components/admin/common/Icon'
 import { useTranslation } from '../../i18n'
 import { useAdminAuth } from '../../store/AdminAuthContext'
 import { PERM } from '../../permissions/perms'
+import { buildActionGate } from '../../permissions/gating'
 import { ChatBubble, SystemBubbleMessage, TypingIndicator } from '../../components/business/ChatBubble'
 import type { ProductSnapshot, CartItem, ProductCardData } from '../../components/business/ChatBubble'
 import { chatAPI, adminChatAPI, type ConversationSummary, type ConversationDetail, type ChatMessage, type ProductSearchResult, mergeWsMessage } from '../../api/chat'
@@ -883,10 +884,12 @@ export default function AdminChatDetail() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { t } = useTranslation()
-  const { adminUser, hasPermission, isSuperAdmin } = useAdminAuth()
+  const { adminUser, hasPermission, isSuperAdmin, role, permissionCodes } = useAdminAuth()
   // 强制接管的权限点与后端一致：cs.conversation.takeover
   // （旧代码两行都写 hasPermission('chat.assign')，且该码后端从未注册 → 恒为 false）
   const canTakeover = hasPermission(PERM.CS_CONVERSATION_TAKEOVER)
+  // 客服侧写操作（认领 / 关闭 / 标记已回复）：ops 只读 → 按钮不渲染（后端同样 403）
+  const gate = buildActionGate(role, permissionCodes, isSuperAdmin)
 
   // Conversations list
   const [conversations, setConversations] = useState<ConversationSummary[]>([])
@@ -1472,12 +1475,12 @@ export default function AdminChatDetail() {
                 </StatusBadge>
               </DetailTitle>
               <DetailActions>
-                {activeConv.status === 'open' && (
+                {activeConv.status === 'open' && gate.canActAsAgent && (
                   <ActionBtn $variant="primary" onClick={handleMarkReplied}>
                     {t('store.chatDetail.markReplied')}
                   </ActionBtn>
                 )}
-                {activeConv.status !== 'closed' && (
+                {activeConv.status !== 'closed' && gate.canActAsAgent && (
                   <ActionBtn $variant="danger" onClick={handleClose}>
                     {t('store.chatDetail.closeConversation')}
                   </ActionBtn>
