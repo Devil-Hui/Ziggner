@@ -430,16 +430,6 @@
       "reason": "无法复位上传流指针时必须 fail-closed，已改为记录后抛出",
       "fix_pr": "PR-SEC-1",
       "status": "fixed-fail-closed"
-    },
-    {
-      "kind": "degradation",
-      "scope": "utils.upload_security.rewind",
-      "file": "backend/utils/upload_security.py",
-      "line": 195,
-      "risk": "high",
-      "reason": "无法复位上传流指针时必须 fail-closed，已改为记录后抛出",
-      "fix_pr": "PR-SEC-1",
-      "status": "fixed-fail-closed"
     }
   ]
 }
