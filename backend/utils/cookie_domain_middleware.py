@@ -11,23 +11,35 @@
   admin / www / shop 等子域共享同一 csrftoken（否则前端域读不到 → 同样 403）。
 
 本中间件按「请求实际 Host」动态调整出站 Set-Cookie 的 Domain，一处修好两种场景：
-- Host 属于 *.ziggner.com        → Domain=.ziggner.com（跨子域共享）
-- 其它（localhost / IP / 其它）  → 去掉 Domain（host-only，浏览器才会接受）
+- Host 属于配置的后缀域（如 .ziggner.com）→ Domain=<该后缀域>
+- 其它（localhost / IP / 其它）              → 去掉 Domain（host-only，浏览器才会接受）
+
+父域来自 settings.COOKIE_PARENT_DOMAIN（部署配置唯一所有者），不再在代码里写死
+.ziggner.com —— 否则换域名部署时中间件会与 prod.py 的 Cookie 域配置打架。
 
 仅在响应对象上改写，不修改全局 settings，线程安全。
 """
+from django.conf import settings
 from django.utils.deprecation import MiddlewareMixin
 
-ZIGNNER_DOMAIN = '.ziggner.com'
+
+def _parent_domain() -> str:
+    """跨子域 Cookie 父域（含前导点），空串表示不做跨子域共享。"""
+    return (getattr(settings, 'COOKIE_PARENT_DOMAIN', '') or '').strip().lower()
 
 
 class DynamicCookieDomainMiddleware(MiddlewareMixin):
     def process_response(self, request, response):
+        parent = _parent_domain()
         host = (request.get_host() or '').split(':')[0].lower()
-        if host == 'ziggner.com' or host.endswith(ZIGNNER_DOMAIN):
-            domain = ZIGNNER_DOMAIN
+        if parent:
+            bare = parent.lstrip('.')
+            if host == bare or host.endswith(parent):
+                domain = parent
+            else:
+                domain = None  # host-only：localhost / IP 等场景浏览器才接受
         else:
-            domain = None  # host-only：localhost / IP 等场景浏览器才接受
+            domain = None
 
         cookies = getattr(response, 'cookies', None)
         if not cookies:

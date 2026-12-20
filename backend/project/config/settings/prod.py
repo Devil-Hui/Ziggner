@@ -1,4 +1,10 @@
 from .base import *  # 继承 base.py
+from .deploy_contract import (
+    resolve_allowed_hosts,
+    resolve_cookie_domain,
+    resolve_cors_origins,
+    resolve_csrf_trusted_origins,
+)
 import os, datetime
 
 # 生产环境关闭 DEBUG
@@ -15,16 +21,11 @@ for _logger_name in ('django', 'django.request', 'celery', 'celery.task', 'celer
 SIMPLE_JWT['ACCESS_TOKEN_LIFETIME'] = datetime.timedelta(minutes=15)
 SIMPLE_JWT['REFRESH_TOKEN_LIFETIME'] = datetime.timedelta(hours=2)
 
-# 允许的域名（从环境变量获取）
-ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "").split(",")
-if ALLOWED_HOSTS == ['']:
-    raise RuntimeError("ALLOWED_HOSTS 环境变量未设置！")
+# 允许的域名（环境变量唯一所有者；未配置即 fail-closed，不静默放行）
+ALLOWED_HOSTS = resolve_allowed_hosts()
 
 # CORS — 生产环境仅允许已知来源 (F-009 修复)
-cors_origins = os.getenv("CORS_ORIGINS", "")
-if not cors_origins:
-    raise RuntimeError("CORS_ORIGINS 环境变量未设置！")
-CORS_ALLOWED_ORIGINS = cors_origins.split(",")
+CORS_ALLOWED_ORIGINS = resolve_cors_origins()
 CORS_ALLOW_CREDENTIALS = True
 
 # 文件存储配置
@@ -81,21 +82,16 @@ SESSION_COOKIE_SAMESITE = 'Lax'
 CSRF_COOKIE_SECURE = True
 CSRF_COOKIE_HTTPONLY = False
 CSRF_COOKIE_SAMESITE = 'Lax'
-# 跨子域会话：csrftoken / sessionid cookie 落在父域 .ziggner.com，
-# 使 admin/www/shop 页面都能读到 csrftoken 并随 axios 写请求回传（否则 host-only cookie 读不到 → 403 CSRF Failed）
-CSRF_COOKIE_DOMAIN = '.ziggner.com'
-SESSION_COOKIE_DOMAIN = '.ziggner.com'
-# 跨子域会话：admin/www/shop/api 子域之间的 CSRF 校验来源
-CSRF_TRUSTED_ORIGINS = [
-    'https://www.ziggner.com',
-    'https://admin.ziggner.com',
-    'https://shop.ziggner.com',
-    'https://api.ziggner.com',
-    'https://ziggner.huigeli666.workers.dev',
-    # 本地开发：Vite dev server 经代理访问后端时，Origin 为 localhost:12700
-    'http://localhost:12700',
-    'http://127.0.0.1:12700',
-]
+# 跨子域会话：csrftoken / sessionid cookie 落在父域（由 COOKIE_DOMAIN 决定，
+# 空串表示 host-only，适合单域名部署）。
+# 跨子域会话：admin/www/shop/api 子域之间的 CSRF 校验来源（由环境变量覆盖）。
+_COOKIE_DOMAIN = resolve_cookie_domain()
+CSRF_COOKIE_DOMAIN = _COOKIE_DOMAIN or None
+SESSION_COOKIE_DOMAIN = _COOKIE_DOMAIN or None
+# 中间件（utils/cookie_domain_middleware.py）读取同一份配置，保证 Set-Cookie 的
+# Domain 与 CSRF/SESSION cookie 的 Domain 永远一致（否则两者会打架）。
+COOKIE_PARENT_DOMAIN = _COOKIE_DOMAIN
+CSRF_TRUSTED_ORIGINS = resolve_csrf_trusted_origins()
 SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
 
 # ============================================================
