@@ -14,7 +14,7 @@ from logging import getLogger
 from utils.api_base_view import BaseApiView
 from utils.response_codes import Messages
 from utils.api_base_pagination import safe_int
-from ..models import SPU, SPUStatus, Brand, Category, SKU
+from ..models import SPU, SPUStatus, Brand, Category, SKU, ProductMedia
 from apps.rbac.permissions import HasPerm, IsSuperAdmin
 from apps.rbac.services import has_role
 from apps.rbac.constants import Role
@@ -88,7 +88,6 @@ class SPUAdminListView(BaseApiView):
             for sku in skus_qs:
                 spu_id_to_skus.setdefault(sku.spu_id, []).append(sku)
         # 批量取每个 SPU 首图（sort_order=0）的 list(400px) 缩略图，避免后台列表加载 2560px 大图
-        from .models import ProductMedia
         main_thumb_map = {}
         if spu_ids:
             first_media = ProductMedia.objects.filter(
