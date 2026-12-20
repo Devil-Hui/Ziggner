@@ -3,7 +3,7 @@ Admin SPU 视图 — SPU CRUD + 审核 + 上下架 + 复制 + 定时上下架
 """
 
 from django.conf import settings
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
 import datetime
 from rest_framework import status
@@ -35,7 +35,16 @@ class SPUAdminListView(BaseApiView):
 
     @extend_schema(responses={200: OpenApiResponse(description='List or retrieve')})
     def get(self, request):
-        queryset = SPU.objects.filter(deleted_at__isnull=True).select_related('brand', 'category__parent__parent', 'submitted_by', 'reviewed_by')
+        queryset = SPU.objects.filter(deleted_at__isnull=True).select_related(
+            'brand', 'category__parent__parent', 'submitted_by', 'reviewed_by'
+        ).only(
+            'id', 'name', 'brand_id', 'category_id', 'main_image', 'status',
+            'submitted_by_id', 'submitted_at', 'reviewed_by_id', 'reviewed_at',
+            'created_at', 'updated_at',
+            'brand__name', 'category__name',
+            'category__parent__name', 'category__parent__parent__name',
+            'submitted_by__username', 'reviewed_by__username',
+        )
 
         # 非超管用户只能看到自己组的 SPU
         if not has_role(request.user, Role.SUPERADMIN.value):
@@ -43,12 +52,16 @@ class SPUAdminListView(BaseApiView):
             if managed_category_ids:
                 queryset = queryset.filter(category_id__in=managed_category_ids)
             else:
-                # 用户不在任何组，返回空列表
                 return Response({
                     'total': 0,
                     'page': 1,
-                    'page_size': safe_int(request.query_params.get('page_size'), getattr(settings, 'SPU_ADMIN_DEFAULT_PAGE_SIZE', 20)),
+                    'page_size': min(
+                        max(safe_int(request.query_params.get('page_size'), getattr(settings, 'SPU_ADMIN_DEFAULT_PAGE_SIZE', 20)), 1),
+                        100,
+                    ),
                     'items': [],
+                    'next_cursor': None,
+                    'has_more': False,
                 })
 
         status_filter = request.query_params.get('status')
@@ -65,29 +78,53 @@ class SPUAdminListView(BaseApiView):
 
         q = request.query_params.get('q')
         if q:
+            # 避免 JOIN skus + distinct；SKU 编码/条码走 EXISTS 子查询，命中 idx_sku_code。
             queryset = queryset.filter(
-                Q(name__icontains=q) |
-                Q(skus__sku_code__icontains=q) |
-                Q(skus__barcode__icontains=q)
-            ).distinct()
+                Q(name__icontains=q)
+                | Exists(SKU.objects.filter(spu_id=OuterRef('pk'), sku_code__icontains=q))
+                | Exists(SKU.objects.filter(spu_id=OuterRef('pk'), barcode__icontains=q))
+            )
 
-        page = safe_int(request.query_params.get('page'), 1)
-        page_size = safe_int(request.query_params.get('page_size'), getattr(settings, 'SPU_ADMIN_DEFAULT_PAGE_SIZE', 20))
-        start = (page - 1) * page_size
-        end = start + page_size
+        page = max(safe_int(request.query_params.get('page'), 1), 1)
+        page_size = min(
+            max(safe_int(request.query_params.get('page_size'), getattr(settings, 'SPU_ADMIN_DEFAULT_PAGE_SIZE', 20)), 1),
+            100,
+        )
 
+        sort_map = {
+            'id': 'id', 'name': 'name', 'status': 'status',
+            'created_at': 'created_at', 'updated_at': 'updated_at',
+        }
+        sort_field = sort_map.get(request.query_params.get('sort', 'id'), 'id')
+        descending = request.query_params.get('order', 'desc').lower() != 'asc'
+        order_by = f'-{sort_field}' if descending else sort_field
+
+        cursor_raw = request.query_params.get('cursor')
+        use_cursor = sort_field == 'id' and cursor_raw is not None
+        cursor = safe_int(cursor_raw, 0) if use_cursor else 0
         total = queryset.count()
-        items = []
-        spu_ids = []
-        # 预取 SKU 数据，避免 N+1 查询
-        spu_list = list(queryset.order_by('-id')[start:end])
+
+        page_queryset = queryset
+        if use_cursor and cursor > 0:
+            page_queryset = page_queryset.filter(id__lt=cursor) if descending else page_queryset.filter(id__gt=cursor)
+        fetch_size = page_size + 1 if use_cursor else page_size
+        if use_cursor:
+            spu_list = list(page_queryset.order_by(order_by)[:fetch_size])
+            start = 0
+        else:
+            start = (page - 1) * page_size
+            spu_list = list(page_queryset.order_by(order_by)[start:start + page_size])
+
+        has_more = len(spu_list) > page_size
+        if has_more:
+            spu_list = spu_list[:page_size]
+        next_cursor = spu_list[-1].id if use_cursor and has_more else None
+
         spu_ids = [spu.id for spu in spu_list]
         spu_id_to_skus = {}
         if spu_ids:
-            skus_qs = SKU.objects.filter(spu_id__in=spu_ids)
-            for sku in skus_qs:
+            for sku in SKU.objects.filter(spu_id__in=spu_ids):
                 spu_id_to_skus.setdefault(sku.spu_id, []).append(sku)
-        # 批量取每个 SPU 首图（sort_order=0）的 list(400px) 缩略图，避免后台列表加载 2560px 大图
         main_thumb_map = {}
         if spu_ids:
             first_media = ProductMedia.objects.filter(
@@ -95,12 +132,12 @@ class SPUAdminListView(BaseApiView):
             ).values('spu_id', 'list_url', 'large_url', 'thumb_url')
             for fm in first_media:
                 main_thumb_map[fm['spu_id']] = fm['list_url'] or fm['large_url'] or fm['thumb_url'] or ''
+
+        items = []
         for spu in spu_list:
             skus = spu_id_to_skus.get(spu.id, [])
-            price_range = None
-            if skus:
-                prices = [s.price for s in skus]
-                price_range = {'min': str(min(prices)), 'max': str(max(prices))}
+            prices = [s.price for s in skus]
+            price_range = {'min': str(min(prices)), 'max': str(max(prices))} if prices else None
             items.append({
                 'id': spu.id,
                 'name': spu.name,
@@ -122,21 +159,23 @@ class SPUAdminListView(BaseApiView):
                 'updated_at': spu.updated_at,
             })
 
-        # 🔥 合并 Redis 状态缓存（确保最新状态覆盖数据库读取）
         if spu_ids:
             redis_statuses = SPUStatusCache.get_bulk(spu_ids)
             for item in items:
-                if item['id'] in redis_statuses:
-                    redis_status = redis_statuses[item['id']]
-                    if redis_status != item['status']:
-                        item['status'] = redis_status
-                        item['status_display'] = dict(SPUStatus.choices).get(redis_status, redis_status)
+                redis_status = redis_statuses.get(item['id'])
+                if redis_status and redis_status != item['status']:
+                    item['status'] = redis_status
+                    item['status_display'] = dict(SPUStatus.choices).get(redis_status, redis_status)
 
         return Response({
             'total': total,
             'page': page,
             'page_size': page_size,
             'items': items,
+            'next_cursor': next_cursor,
+            'has_more': has_more,
+            'sort': sort_field,
+            'order': 'desc' if descending else 'asc',
         })
 
     @staticmethod
