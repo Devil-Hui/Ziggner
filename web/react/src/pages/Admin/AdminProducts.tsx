@@ -311,7 +311,7 @@ interface SPUItem {
   created_at: string
 }
 
-const PAGE_SIZE = 20
+const PAGE_SIZE = 100
 const fmtPrice = (v: string) => formatMoney(Number(v))
 /** 预览地址：库里可能存相对路径，统一补全成绝对 URL；无预览页时返回空串（不渲染入口） */
 const previewHrefOf = (item: SPUItem) =>
@@ -339,6 +339,8 @@ export default function AdminProducts() {
 
   const [items, setItems] = useState<SPUItem[]>([])
   const [total, setTotal] = useState(0)
+  const [nextCursor, setNextCursor] = useState<string | null>(null)
+  const [sortState, setSortState] = useState<{ field: string; order: 'asc' | 'desc' | null }>({ field: 'id', order: 'desc' })
   const [selected, setSelected] = useState<(string | number)[]>([])
   const [loading, setLoading] = useState(true)
   const [shelfingIds, setShelfingIds] = useState<Set<number>>(new Set())
@@ -348,21 +350,36 @@ export default function AdminProducts() {
   // 上架中商品不允许直接删除：给出「请先下架」提示（统一删除规则）
   const [saleDeleteHint, setSaleDeleteHint] = useState(false)
 
-  const fetchProducts = useCallback(async () => {
+  const fetchProducts = useCallback(async (options?: { append?: boolean; cursor?: string | null }) => {
     setLoading(true)
     setError('')
     try {
       const params: Record<string, unknown> = { page: pageNum, page_size: PAGE_SIZE }
       if (status) params.status = status
       if (search) params.q = search
+      if (sortState.field && sortState.order) {
+        params.sort = sortState.field
+        params.order = sortState.order
+      }
+      if (options?.cursor) params.cursor = options.cursor
       const response = await adminAPI.getSPUs(params)
-      setItems(response.items || [])
+      const newItems = response.items || []
+      setItems(prev => options?.append ? [...prev, ...newItems] : newItems)
       setTotal(response.total || 0)
+      setNextCursor(response.next_cursor ? String(response.next_cursor) : null)
     } catch {
       setError(t('admin.products.loadFailed'))
     }
     setLoading(false)
-  }, [pageNum, status, search, t])
+  }, [pageNum, status, search, sortState, t])
+
+  const loadMore = useCallback(() => {
+    if (nextCursor) void fetchProducts({ append: true, cursor: nextCursor })
+  }, [fetchProducts, nextCursor])
+
+  const handleSortChange = useCallback((field: string, order: 'asc' | 'desc' | null) => {
+    setSortState({ field, order })
+  }, [])
 
   const doShelfAction = useCallback(async (id: number, action: string) => {
     setShelfingIds(prev => new Set(prev).add(id))
@@ -393,7 +410,7 @@ export default function AdminProducts() {
     setDeleteTarget(id)
   }, [items])
   const onSubmitAudit = useCallback((id: number) => {
-    adminAPI.submitAudit(id).then(fetchProducts).catch(() => setError(t('admin.applications.submitFailed')))
+    adminAPI.submitAudit(id).then(() => fetchProducts()).catch(() => setError(t('admin.applications.submitFailed')))
   }, [fetchProducts, t])
 
   /* 批量操作：BulkActionBar 风险分级确认后执行 */
@@ -572,7 +589,7 @@ export default function AdminProducts() {
           onKeyDown={(e) => { if (e.key === 'Enter') { setSearch(searchInput.trim()); setPage('1') } }}
         />
         <span style={{ flex: 1 }} />
-        <RefreshButton onRefresh={fetchProducts} />
+        <RefreshButton onRefresh={() => fetchProducts()} />
       </FilterBar>
 
       {error && <ErrorLine>{error}</ErrorLine>}
@@ -606,27 +623,28 @@ export default function AdminProducts() {
             </FilterBar>
             <CardList>
               {items.map((item) => (
-                <ProductCard
-                  key={item.id}
-                  item={item}
-                  isSelected={selected.includes(item.id)}
-                  isShelfing={shelfingIds.has(item.id)}
-                  canSubmit={canSubmit}
-                  canAudit={canAudit}
-                  canDelete={canDelete}
-                  canPublish={canPublish}
-                  onToggleSelect={(id) => {
-                    setSelected((prev) =>
-                      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-                    )
-                  }}
-                  onEdit={onEdit}
-                  onShelf={doShelfAction}
-                  onSubmitAudit={onSubmitAudit}
-                  onReview={onReview}
-                  onDelete={onDelete}
-                  onChat={onChat}
-                />
+                <div key={item.id} style={{ contentVisibility: 'auto' }}>
+                  <ProductCard
+                    item={item}
+                    isSelected={selected.includes(item.id)}
+                    isShelfing={shelfingIds.has(item.id)}
+                    canSubmit={canSubmit}
+                    canAudit={canAudit}
+                    canDelete={canDelete}
+                    canPublish={canPublish}
+                    onToggleSelect={(id) => {
+                      setSelected((prev) =>
+                        prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+                      )
+                    }}
+                    onEdit={onEdit}
+                    onShelf={doShelfAction}
+                    onSubmitAudit={onSubmitAudit}
+                    onReview={onReview}
+                    onDelete={onDelete}
+                    onChat={onChat}
+                  />
+                </div>
               ))}
             </CardList>
             {totalPages > 1 && (
@@ -644,7 +662,7 @@ export default function AdminProducts() {
             rowKey="id"
             loading={loading}
             error={error || null}
-            onRetry={fetchProducts}
+            onRetry={() => fetchProducts()}
             emptyTitle={t('admin.products.emptyState')}
             emptyText={t('admin.products.createOne')}
             onRowClick={(r) => onEdit(r.id)}
@@ -657,11 +675,22 @@ export default function AdminProducts() {
               />
             }
             stickyHeader
+            virtualized
+            rowHeight={44}
+            maxHeight={600}
+            onSortChange={handleSortChange}
           />
           <div style={{ marginTop: 20 }}>
             <Pagination page={pageNum} pageCount={totalPages} total={total} pageSize={PAGE_SIZE} onChange={(p) => setPage(String(p))} />
           </div>
         </>
+      )}
+      {nextCursor && (
+        <div style={{ display: 'flex', justifyContent: 'center', margin: '16px 0' }}>
+          <Button variant="secondary" onClick={loadMore}>
+            {t('admin.products.loadMore')}
+          </Button>
+        </div>
       )}
       <ChatFloatWidget />
       {saleDeleteHint && (

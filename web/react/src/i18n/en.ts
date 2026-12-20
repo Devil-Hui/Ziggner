@@ -328,6 +328,7 @@ const en = {
       columnCategory: 'Category',
       columnActions: 'Actions',
       loadFailed: 'Failed to load products',
+      loadMore: 'Load More',
       emptyState: 'No products yet, ',
       createOne: 'Create one',
       submitReview: 'Submit Review',

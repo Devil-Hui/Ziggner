@@ -11,7 +11,7 @@
  *   · sticky 表头。
  * 所有颜色/尺寸取 Component.Table + Semantic，禁止写死。
  */
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import styled from 'styled-components'
 import { Component, Semantic } from '@/theme'
 import { Button } from './Button'
@@ -76,6 +76,10 @@ export interface SmartDataTableProps<T extends Record<string, any>> {
   bulkBar?: ReactNode
 
   stickyHeader?: boolean
+  /** 大列表只渲染可视区 + 缓冲区，DOM 节点数与数据量无关 */
+  virtualized?: boolean
+  rowHeight?: number
+  maxHeight?: number
 }
 
 const TableScroll = styled.div`
@@ -261,9 +265,20 @@ export function SmartDataTable<T extends Record<string, any>>({
   exportLabel,
   bulkBar,
   stickyHeader = false,
+  virtualized = false,
+  rowHeight = 44,
+  maxHeight = 600,
 }: SmartDataTableProps<T>) {
   const { t } = useTranslation()
   const source = useMemo(() => (dataSource ?? data ?? []) as T[], [dataSource, data])
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const [scrollTop, setScrollTop] = useState(0)
+  const [viewportHeight, setViewportHeight] = useState(maxHeight)
+
+  useEffect(() => {
+    if (!virtualized || !scrollRef.current) return
+    setViewportHeight(scrollRef.current.clientHeight || maxHeight)
+  }, [virtualized, maxHeight])
 
   /* 排序：受控（onSortChange）走服务端；否则客户端 */
   const [localSort, setLocalSort] = useState<{ field: string; order: SortOrder }>({
@@ -285,6 +300,15 @@ export function SmartDataTable<T extends Record<string, any>>({
     const dir = sort.order === 'asc' ? 1 : -1
     return [...source].sort((a, b) => compareValues(a[sort.field], b[sort.field]) * dir)
   }, [source, sort, onSortChange])
+
+  const overscan = 6
+  const startIndex = virtualized
+    ? Math.max(0, Math.floor(scrollTop / rowHeight) - overscan)
+    : 0
+  const endIndex = virtualized
+    ? Math.min(sorted.length, Math.ceil((scrollTop + viewportHeight) / rowHeight) + overscan)
+    : sorted.length
+  const visibleRows = sorted.slice(startIndex, endIndex)
 
   /* 列设置（受控优先） */
   const [localHidden, setLocalHidden] = useState<Set<string>>(new Set())
@@ -437,7 +461,11 @@ export function SmartDataTable<T extends Record<string, any>>({
         </Toolbar>
       )}
 
-      <TableScroll>
+      <TableScroll
+        ref={scrollRef}
+        onScroll={virtualized ? (e) => setScrollTop(e.currentTarget.scrollTop) : undefined}
+        style={virtualized ? { maxHeight, overflowY: 'auto' } : undefined}
+      >
         <Table>
           <Thead $sticky={stickyHeader}>
             <tr>
@@ -476,40 +504,54 @@ export function SmartDataTable<T extends Record<string, any>>({
                 </EmptyTd>
               </tr>
             ) : (
-              sorted.map((record, index) => {
-                const key = getRowKey(record, index)
-                const selected = rowSelection?.selectedRowKeys.includes(key) ?? false
-                return (
-                  <Tr
-                    key={key}
-                    $clickable={!!onRowClick}
-                    $selected={selected}
-                    onClick={() => onRowClick?.(record)}
-                  >
-                    {selectionEnabled && (
-                      <Td $density={density} style={{ textAlign: 'center' }}>
-                        <Checkbox
-                          checked={selected}
-                          disabled={rowSelection.getCheckboxProps?.(record)?.disabled}
-                          onChange={(e) => {
-                            e.stopPropagation()
-                            toggleRow(record, index)
-                          }}
-                        />
-                      </Td>
-                    )}
-                    {visibleColumns.map((col) => (
-                      <Td key={col.key} $align={col.align} $density={density}>
-                        {col.render
-                          ? col.render(record[col.key], record)
-                          : col.dataIndex
-                            ? String(record[col.dataIndex] ?? '')
-                            : String(record[col.key] ?? '')}
-                      </Td>
-                    ))}
-                  </Tr>
-                )
-              })
+              <>
+                {virtualized && startIndex > 0 && (
+                  <tr aria-hidden="true">
+                    <td colSpan={visibleColumns.length + (selectionEnabled ? 1 : 0)} style={{ height: startIndex * rowHeight, padding: 0, border: 0 }} />
+                  </tr>
+                )}
+                {visibleRows.map((record, visibleIndex) => {
+                  const index = startIndex + visibleIndex
+                  const key = getRowKey(record, index)
+                  const selected = rowSelection?.selectedRowKeys.includes(key) ?? false
+                  return (
+                    <Tr
+                      key={key}
+                      $clickable={!!onRowClick}
+                      $selected={selected}
+                      onClick={() => onRowClick?.(record)}
+                      style={{ contentVisibility: 'auto' }}
+                    >
+                      {selectionEnabled && (
+                        <Td $density={density} style={{ textAlign: 'center' }}>
+                          <Checkbox
+                            checked={selected}
+                            disabled={rowSelection.getCheckboxProps?.(record)?.disabled}
+                            onChange={(e) => {
+                              e.stopPropagation()
+                              toggleRow(record, index)
+                            }}
+                          />
+                        </Td>
+                      )}
+                      {visibleColumns.map((col) => (
+                        <Td key={col.key} $align={col.align} $density={density}>
+                          {col.render
+                            ? col.render(record[col.key], record)
+                            : col.dataIndex
+                              ? String(record[col.dataIndex] ?? '')
+                              : String(record[col.key] ?? '')}
+                        </Td>
+                      ))}
+                    </Tr>
+                  )
+                })}
+                {virtualized && endIndex < sorted.length && (
+                  <tr aria-hidden="true">
+                    <td colSpan={visibleColumns.length + (selectionEnabled ? 1 : 0)} style={{ height: (sorted.length - endIndex) * rowHeight, padding: 0, border: 0 }} />
+                  </tr>
+                )}
+              </>
             )}
           </tbody>
         </Table>
