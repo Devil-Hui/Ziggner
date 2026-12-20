@@ -712,6 +712,10 @@ export interface RbacMatrix {
   grants: Record<string, string[]>;
   superadmin_implicit: boolean;
   orphaned: string[];
+  /** 可在矩阵里编辑权限的角色（不含 superadmin 与兜底角色 customer） */
+  editable_roles: string[];
+  /** 可手工指派给用户的角色（不含派生角色 admin_leader / admin_member） */
+  assignable_roles: string[];
 }
 
 export interface RbacUser {

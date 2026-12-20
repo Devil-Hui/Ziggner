@@ -113,16 +113,47 @@ class AdminUserCreateView(BaseApiView):
 
         account_no = ensure_account_no(user)
 
-        # 可选初始角色（superadmin / ops / admin_leader / admin_member）。
-        # admin_leader / admin_member 仍可由管理组成员身份自动派生（见 goods/signals），
-        # 此处也允许超管直接指派，便于一次性开通「商品管理员组长 / 管理员」账号。
+        # 初始角色 + 可选的初始管理组绑定（建号+授权一步到位）。
+        #
+        # 角色所有权（单一来源）：
+        #   superadmin / ops   —— 可手工指派，落 UserRole 行。
+        #   admin_leader / admin_member —— **派生角色**，唯一所有者是 AdminGroupMember
+        #     （见 apps.goods.signals.sync_admin_group_role）。手工指派它们会被信号的
+        #     重算覆盖/删除 → 必须在管理组页面通过组成员身份授予。
+        # 因此：指定了管理组时，角色由 group_role 决定；未指定管理组时只能指派
+        # superadmin / ops。
         roles: list = []
         raw_role = data.get('role') or ''
-        if raw_role:
+        group_slug = (data.get('group_slug') or '').strip()
+        group_role = (data.get('group_role') or '').strip()
+
+        if group_slug:
+            from apps.goods.models import AdminGroup, AdminGroupMember
             if raw_role in DERIVED_ROLES:
-                return _bad_request('派生角色由管理组身份自动派生，创建时不可指派')
-            if raw_role not in ASSIGNABLE_ROLES:
+                expected = (
+                    AdminGroupMember.Role.LEADER
+                    if raw_role == Role.ADMIN_LEADER.value
+                    else AdminGroupMember.Role.MEMBER
+                )
+                if group_role and group_role != expected:
+                    return _bad_request(
+                        '角色与组内职务不一致：'
+                        f'{raw_role} 对应 group_role={expected}',
+                        code='ROLE_GROUP_MISMATCH',
+                    )
+                group_role = expected
+            elif raw_role and raw_role not in ASSIGNABLE_ROLES:
                 return _bad_request('不可指派的角色', code='ROLE_INVALID')
+        else:
+            if raw_role in DERIVED_ROLES:
+                return _bad_request(
+                    '组长/组员由管理组成员身份自动派生，请在创建时指定管理组与组内职务',
+                    code='ROLE_INVALID',
+                )
+            if raw_role and raw_role not in ASSIGNABLE_ROLES:
+                return _bad_request('不可指派的角色', code='ROLE_INVALID')
+
+        if raw_role and raw_role in ASSIGNABLE_ROLES:
             UserRole.objects.get_or_create(
                 user_id=user.id,
                 role=raw_role,
@@ -131,24 +162,21 @@ class AdminUserCreateView(BaseApiView):
             invalidate_user(user.id)
             roles = sorted(r.role for r in UserRole.objects.filter(user_id=user.id))
 
-            # 管理角色须可进后台（is_staff=True）；superadmin 同时授予 Django 超管位。
-            # 此前 create_user 不设 is_staff/is_superuser → 新开管理员（含超管）全部被
-            # Admin SPA 路由守卫挡在 /admin/login（实测 tc_ops is_staff=false）。
-            update_fields = []
-            if not user.is_staff:
-                user.is_staff = True
-                update_fields.append('is_staff')
-            if raw_role == Role.SUPERADMIN.value and not user.is_superuser:
-                user.is_superuser = True
-                update_fields.append('is_superuser')
-            if update_fields:
-                user.save(update_fields=update_fields)
+        # 管理角色须可进后台（is_staff=True）；superadmin 同时授予 Django 超管位。
+        # 此前 create_user 不设 is_staff/is_superuser → 新开管理员（含超管）全部被
+        # Admin SPA 路由守卫挡在 /admin/login（实测 tc_ops is_staff=false）。
+        update_fields = []
+        if raw_role and not user.is_staff:
+            user.is_staff = True
+            update_fields.append('is_staff')
+        if raw_role == Role.SUPERADMIN.value and not user.is_superuser:
+            user.is_superuser = True
+            update_fields.append('is_superuser')
+        if update_fields:
+            user.save(update_fields=update_fields)
 
-        # 可选：初始管理组绑定（建号+授权一步到位）。
-        # 仅超管可执行本端点；组绑定走与 Add Member 相同的 AdminGroupMember 模型，
+        # 初始管理组绑定：走与 Add Member 相同的 AdminGroupMember 模型，
         # 由 goods 信号自动派生 admin_leader / admin_member 角色并旋转安全戳。
-        group_slug = (data.get('group_slug') or '').strip()
-        group_role = (data.get('group_role') or '').strip()
         if group_slug:
             from apps.goods.models import AdminGroup, AdminGroupMember
             group = AdminGroup.objects.filter(slug=group_slug, is_active=True).first()

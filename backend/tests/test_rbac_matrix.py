@@ -329,6 +329,84 @@ class RbacUserListRobustnessTests(TestCase):
         )
 
 
+class CreateAdminRoleOwnershipTests(TestCase):
+    """创建管理员端点：派生角色只能通过管理组成员身份开通。"""
+
+    def setUp(self):
+        self.superu = User.objects.create_user(
+            username='rbac_create_super', password='Str0ng!pass123',
+            email='rbac_create_super@example.com',
+            is_active=True, is_staff=True, is_superuser=True,
+        )
+        self.client = APIClient()
+        self.client.force_authenticate(user=self.superu)
+        from apps.goods.models import AdminGroup
+        self.group, _ = AdminGroup.objects.get_or_create(
+            slug='rbac-create-probe', defaults={'name': 'rbac-create-probe'},
+        )
+
+    def _create(self, **extra):
+        username = f'rbac_new_{extra.get("role", "x")}_{self.group.id}'
+        payload = {
+            'username': username,
+            'password': 'Str0ng!pass123',
+            'email': f'{username}@example.com',
+            'first_name': 'New',
+            'last_name': 'Admin',
+        }
+        payload.update(extra)
+        return self.client.post('/api/v1/admin/users/create/', payload, format='json')
+
+    def test_derived_role_without_group_is_rejected(self):
+        """不带管理组直接指派 admin_leader → 400（派生角色不能手工指派）。"""
+        res = self._create(role=Role.ADMIN_LEADER.value)
+        self.assertEqual(res.status_code, 400)
+
+    def test_derived_role_with_group_is_accepted_and_derived(self):
+        """带管理组 + 组内职务创建 → 200，且角色由信号派生为 admin_leader。"""
+        res = self._create(
+            role=Role.ADMIN_LEADER.value,
+            group_slug=self.group.slug,
+            group_role='leader',
+        )
+        self.assertEqual(res.status_code, 201)
+        user = User.objects.get(username=res.json()['data']['username'])
+        self.assertIn(
+            Role.ADMIN_LEADER.value,
+            [r.role for r in UserRole.objects.filter(user=user)],
+        )
+
+    def test_assignable_role_still_assignable(self):
+        """ops 仍可手工指派 → 200。"""
+        res = self._create(role=Role.OPS.value)
+        self.assertEqual(res.status_code, 201)
+        user = User.objects.get(username=res.json()['data']['username'])
+        self.assertIn(
+            Role.OPS.value,
+            [r.role for r in UserRole.objects.filter(user=user)],
+        )
+
+    def test_role_group_mismatch_is_rejected(self):
+        """role=admin_leader 但 group_role=member → 400（两个来源必须一致）。"""
+        res = self._create(
+            role=Role.ADMIN_LEADER.value,
+            group_slug=self.group.slug,
+            group_role='member',
+        )
+        self.assertEqual(res.status_code, 400)
+
+    def test_matrix_exposes_assignable_roles(self):
+        """矩阵响应里的 assignable_roles 只含可手工指派角色。"""
+        self.client.force_authenticate(user=self.superu)
+        data = self.client.get('/api/v1/rbac/matrix').json()
+        self.assertEqual(
+            sorted(data['assignable_roles']),
+            sorted([Role.SUPERADMIN.value, Role.OPS.value]),
+        )
+        self.assertNotIn(Role.ADMIN_LEADER.value, data['assignable_roles'])
+        self.assertNotIn(Role.CUSTOMER.value, data['editable_roles'])
+
+
 class FrontendPermissionContractTests(SimpleTestCase):
     """前端权限码必须与后端注册表一一对应。
 

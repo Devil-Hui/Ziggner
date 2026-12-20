@@ -106,6 +106,9 @@ class RoleMatrixView(BaseApiView):
             'editable_roles': [
                 r.value for r in Role if r.value not in NON_GRANTABLE_ROLES
             ],
+            # 可手工指派给用户的角色。admin_leader / admin_member 是派生角色
+            # （唯一所有者是 AdminGroupMember），不在此列。
+            'assignable_roles': sorted(ASSIGNABLE_ROLES),
             'superadmin_implicit': True,
             # 库里有、代码里已删除的权限点，判定时被忽略，此处显式暴露给运维
             'orphaned': sorted(stored - ALL_PERM_CODES),

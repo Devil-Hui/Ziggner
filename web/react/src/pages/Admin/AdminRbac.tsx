@@ -281,7 +281,7 @@ export default function AdminRbac() {
     email: '',
     first_name: '',
     last_name: '',
-    role: 'ops' as 'ops' | 'superadmin' | 'admin_leader' | 'admin_member',
+    role: 'ops' as 'ops' | 'superadmin',
     department: '',
     country_code: '',
     phone: '',
@@ -310,7 +310,7 @@ export default function AdminRbac() {
     email: '',
     first_name: '',
     last_name: '',
-    role: 'ops' as 'ops' | 'superadmin' | 'admin_leader' | 'admin_member',
+    role: 'ops' as 'ops' | 'superadmin',
     department: '',
     country_code: '',
     phone: '',
@@ -405,7 +405,8 @@ export default function AdminRbac() {
 
   const openRoleEditor = (user: RbacUser) => {
     setEditingUser(user)
-    setEditRoles(user.roles.filter((r) => r !== 'superadmin'))
+    // 只回填可手工指派的角色；派生角色（组长/组员）由管理组成员身份决定。
+    setEditRoles(user.roles.filter((r) => assignableRoleOptions.some((o) => o.value === r)))
   }
 
   const saveUserRoles = async () => {
@@ -498,14 +499,25 @@ export default function AdminRbac() {
     }
   }
 
-  const createRoleOptions: { value: 'ops' | 'superadmin' | 'admin_leader' | 'admin_member'; key: string }[] = [
+  // 可手工指派的角色（与后端 apps/rbac/views.py ASSIGNABLE_ROLES 一致）。
+  // admin_leader / admin_member 是**派生角色**（唯一所有者是管理组成员身份），
+  // 因此建号时通过"管理组 + 组内职务"开通，不在这里直接指派。
+  const createRoleOptions: { value: 'ops' | 'superadmin'; key: string }[] = [
     { value: 'ops', key: 'admin.rbac.createAdminRoleOps' },
     { value: 'superadmin', key: 'admin.rbac.createAdminRoleSuperadmin' },
-    { value: 'admin_leader', key: 'admin.rbac.createAdminRoleLeader' },
-    { value: 'admin_member', key: 'admin.rbac.createAdminRoleMember' },
   ]
 
-  const roleOptions = (matrix?.roles || []).filter((r) => r.value !== 'superadmin')
+  // 矩阵里可编辑权限的角色（后端 editable_roles）。
+  const roleOptions = (matrix?.roles || []).filter(
+    (r) => r.value !== 'superadmin' && (matrix?.editable_roles || []).includes(r.value),
+  )
+
+  // 可手工指派给用户的角色（后端 assignable_roles）。
+  // admin_leader / admin_member 是派生角色，只能通过管理组成员身份调整，
+  // 因此不在此列（避免保存时被后端 400 拒绝）。
+  const assignableRoleOptions = (matrix?.roles || []).filter(
+    (r) => r.value !== 'superadmin' && (matrix?.assignable_roles || []).includes(r.value),
+  )
 
   const userColumns: SmartColumn<RbacUser>[] = [
     {
@@ -672,7 +684,7 @@ export default function AdminRbac() {
           }
         >
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: 8 }}>
-            {roleOptions.map((role) => (
+            {assignableRoleOptions.map((role) => (
               <PermLabel key={role.value}>
                 <input
                   type="checkbox"
@@ -783,7 +795,7 @@ export default function AdminRbac() {
                 <Select
                   value={createForm.role}
                   onChange={(e) => {
-                    setCreateForm((p) => ({ ...p, role: e.target.value as 'ops' | 'superadmin' | 'admin_leader' | 'admin_member' }))
+                    setCreateForm((p) => ({ ...p, role: e.target.value as 'ops' | 'superadmin' }))
                     if (createErrors.role) setCreateErrors((p) => ({ ...p, role: undefined }))
                   }}
                 >
