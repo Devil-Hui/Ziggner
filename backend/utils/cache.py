@@ -27,6 +27,7 @@ import random
 import time as _time
 from django.conf import settings
 from django.core.cache import caches
+from utils.exception_logging import log_swallowed_exception
 
 T = TypeVar('T')
 
@@ -150,8 +151,8 @@ class Cache:
         if val is not None:
             try:
                 self._local.set(lkey, val, self.LOCAL_TTL_CAP)
-            except Exception:
-                pass
+            except Exception as exc:
+                log_swallowed_exception('utils.cache.local_set', exc)
         return val
 
     def two_level_set(self, key: str, value: Any, timeout: Optional[int] = None) -> None:
@@ -163,16 +164,16 @@ class Cache:
                     self._get_key(key), value,
                     min(timeout or self.LOCAL_TTL_CAP, self.LOCAL_TTL_CAP),
                 )
-            except Exception:
-                pass
+            except Exception as exc:
+                log_swallowed_exception('utils.cache.local_setex', exc)
 
     def two_level_delete(self, key: str) -> None:
         self.delete(key)
         if self._local is not None:
             try:
                 self._local.delete(self._get_key(key))
-            except Exception:
-                pass
+            except Exception as exc:
+                log_swallowed_exception('utils.cache.local_delete', exc)
 
     def delete(self, key: str) -> None:
         self._master.delete(self._get_key(key))
@@ -215,8 +216,8 @@ class Cache:
                 if keys_to_delete:
                     client.delete(*keys_to_delete)
                 return
-        except (ImportError, Exception):
-            pass
+        except (ImportError, Exception) as exc:
+            log_swallowed_exception('utils.cache.scan_delete', exc)
 
         # DatabaseCache：按 LIKE 清理（含 Django 版本前缀 :1: 等）
         try:
@@ -325,8 +326,8 @@ class Cache:
                         redis_client.delete(lock_key)
                     else:
                         self._master.delete(lock_key)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    log_swallowed_exception('utils.cache.lock_release', exc)
         else:
             # 4. 获取锁失败 → 等待并重试读缓存（Slave）
             for _ in range(retry_times):

@@ -19,6 +19,7 @@ from apps.rbac.constants import (
     Role,
 )
 from utils.cache import Cache
+from utils.exception_logging import log_swallowed_exception
 
 logger = logging.getLogger(__name__)
 
@@ -95,8 +96,8 @@ def _get_version() -> int:
         v = 1
         try:
             _cache.set(_VERSION_KEY, v)
-        except Exception:
-            pass
+        except Exception as exc:
+            log_swallowed_exception('rbac.services.cache_version_write', exc)
     return int(v)
 
 

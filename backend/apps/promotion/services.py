@@ -10,6 +10,7 @@ from .models import (
     CouponTargetAudience, DiscountType, PromoCode, UserCoupon,
     generate_promo_code,
 )
+from utils.exception_logging import log_swallowed_exception
 
 _cache = Cache('promotion')
 _logger = getLogger('biz')
@@ -571,7 +572,7 @@ class CouponApplicationService:
                     content=f'您的优惠券申请「{application.coupon_name}」已被驳回' + (f'：{comment}' if comment else ''),
                 )
             except Exception:  # noqa: BLE001
-                pass
+                log_swallowed_exception('promotion.services.notify_rejected', exc)
             return None
 
         application.status = CouponApplication.Status.APPROVED
@@ -588,7 +589,7 @@ class CouponApplicationService:
                 content=f'您的优惠券申请「{application.coupon_name}」已通过审核' + (f'：{comment}' if comment else ''),
             )
         except Exception:  # noqa: BLE001
-            pass
+            log_swallowed_exception('promotion.services.notify_approved', exc)
         coupon_values = {
                 'name': application.coupon_name,
                 'discount_type': application.discount_type,

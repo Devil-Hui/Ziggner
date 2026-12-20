@@ -1,0 +1,435 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "kind": "ble001",
+      "key": "backend/apps/goods/translation_service.py#1",
+      "file": "backend/apps/goods/translation_service.py",
+      "line": 147,
+      "risk": "medium",
+      "reason": "翻译服务外部调用失败时回退原文",
+      "fix_pr": "PR-I18N-1",
+      "status": "accepted-broad"
+    },
+    {
+      "kind": "ble001",
+      "key": "backend/apps/goods/views/admin_application.py#1",
+      "file": "backend/apps/goods/views/admin_application.py",
+      "line": 33,
+      "risk": "low",
+      "reason": "站内通知失败不阻断审核主流程",
+      "fix_pr": "PR-NOTIF-1",
+      "status": "accepted-broad"
+    },
+    {
+      "kind": "ble001",
+      "key": "backend/apps/goods/views/admin_import_export.py#1",
+      "file": "backend/apps/goods/views/admin_import_export.py",
+      "line": 141,
+      "risk": "medium",
+      "reason": "批量导入导出中单行失败不中断整批",
+      "fix_pr": "PR-IMPORT-1",
+      "status": "accepted-broad"
+    },
+    {
+      "kind": "ble001",
+      "key": "backend/apps/goods/views/admin_import_export.py#2",
+      "file": "backend/apps/goods/views/admin_import_export.py",
+      "line": 182,
+      "risk": "medium",
+      "reason": "批量导入导出中单行失败不中断整批",
+      "fix_pr": "PR-IMPORT-1",
+      "status": "accepted-broad"
+    },
+    {
+      "kind": "ble001",
+      "key": "backend/apps/goods/views/admin_import_export.py#3",
+      "file": "backend/apps/goods/views/admin_import_export.py",
+      "line": 280,
+      "risk": "medium",
+      "reason": "批量导入导出中单行失败不中断整批",
+      "fix_pr": "PR-IMPORT-1",
+      "status": "accepted-broad"
+    },
+    {
+      "kind": "ble001",
+      "key": "backend/apps/goods/views/admin_media.py#1",
+      "file": "backend/apps/goods/views/admin_media.py",
+      "line": 91,
+      "risk": "medium",
+      "reason": "媒体删除/转码/存储异常需降级为可读错误",
+      "fix_pr": "PR-MEDIA-1",
+      "status": "accepted-broad"
+    },
+    {
+      "kind": "ble001",
+      "key": "backend/apps/goods/views/admin_media.py#2",
+      "file": "backend/apps/goods/views/admin_media.py",
+      "line": 435,
+      "risk": "medium",
+      "reason": "媒体删除/转码/存储异常需降级为可读错误",
+      "fix_pr": "PR-MEDIA-1",
+      "status": "accepted-broad"
+    },
+    {
+      "kind": "ble001",
+      "key": "backend/apps/goods/views/admin_media.py#3",
+      "file": "backend/apps/goods/views/admin_media.py",
+      "line": 459,
+      "risk": "medium",
+      "reason": "媒体删除/转码/存储异常需降级为可读错误",
+      "fix_pr": "PR-MEDIA-1",
+      "status": "accepted-broad"
+    },
+    {
+      "kind": "ble001",
+      "key": "backend/apps/goods/views/admin_media.py#4",
+      "file": "backend/apps/goods/views/admin_media.py",
+      "line": 472,
+      "risk": "medium",
+      "reason": "媒体删除/转码/存储异常需降级为可读错误",
+      "fix_pr": "PR-MEDIA-1",
+      "status": "accepted-broad"
+    },
+    {
+      "kind": "ble001",
+      "key": "backend/apps/goods/views/admin_media.py#5",
+      "file": "backend/apps/goods/views/admin_media.py",
+      "line": 558,
+      "risk": "medium",
+      "reason": "媒体删除/转码/存储异常需降级为可读错误",
+      "fix_pr": "PR-MEDIA-1",
+      "status": "accepted-broad"
+    },
+    {
+      "kind": "ble001",
+      "key": "backend/apps/promotion/services.py#1",
+      "file": "backend/apps/promotion/services.py",
+      "line": 539,
+      "risk": "low",
+      "reason": "券状态流转中的通知与缓存异常需降级",
+      "fix_pr": "PR-PROMO-1",
+      "status": "accepted-broad"
+    },
+    {
+      "kind": "ble001",
+      "key": "backend/apps/promotion/services.py#2",
+      "file": "backend/apps/promotion/services.py",
+      "line": 574,
+      "risk": "low",
+      "reason": "券状态流转中的通知与缓存异常需降级",
+      "fix_pr": "PR-PROMO-1",
+      "status": "accepted-broad"
+    },
+    {
+      "kind": "ble001",
+      "key": "backend/apps/promotion/services.py#3",
+      "file": "backend/apps/promotion/services.py",
+      "line": 591,
+      "risk": "low",
+      "reason": "券状态流转中的通知与缓存异常需降级",
+      "fix_pr": "PR-PROMO-1",
+      "status": "accepted-broad"
+    },
+    {
+      "kind": "ble001",
+      "key": "backend/scripts/notify_dingtalk.py#1",
+      "file": "backend/scripts/notify_dingtalk.py",
+      "line": 74,
+      "risk": "low",
+      "reason": "钉钉通知失败不应阻断 CI 主流程",
+      "fix_pr": "PR-CI-1",
+      "status": "accepted-broad"
+    },
+    {
+      "kind": "ble001",
+      "key": "backend/scripts/update_contract_baseline.py#1",
+      "file": "backend/scripts/update_contract_baseline.py",
+      "line": 68,
+      "risk": "low",
+      "reason": "非仓库场景仅提示不报错",
+      "fix_pr": "PR-CI-2",
+      "status": "accepted-broad"
+    },
+    {
+      "kind": "ble001",
+      "key": "backend/utils/html_sanitize.py#1",
+      "file": "backend/utils/html_sanitize.py",
+      "line": 60,
+      "risk": "high",
+      "reason": "消毒失败必须 fail-closed",
+      "fix_pr": "PR-SEC-1",
+      "status": "accepted-broad"
+    },
+    {
+      "kind": "ble001",
+      "key": "backend/utils/management/commands/migrate_local_media_to_r2.py#1",
+      "file": "backend/utils/management/commands/migrate_local_media_to_r2.py",
+      "line": 73,
+      "risk": "low",
+      "reason": "迁移命令单文件失败继续处理其余文件",
+      "fix_pr": "PR-MEDIA-2",
+      "status": "accepted-broad"
+    },
+    {
+      "kind": "degradation",
+      "scope": "cs.consumers.pubsub_close",
+      "file": "backend/apps/customer_service/consumers.py",
+      "line": 146,
+      "risk": "low",
+      "reason": "pubsub 客户端关闭失败后对象置空，不泄漏业务状态",
+      "fix_pr": "PR-CS-1",
+      "status": "accepted-degradation"
+    },
+    {
+      "kind": "degradation",
+      "scope": "cs.consumers.pubsub_task_cleanup",
+      "file": "backend/apps/customer_service/consumers.py",
+      "line": 140,
+      "risk": "low",
+      "reason": "WS pubsub 任务退出时的清理异常，不影响会话数据",
+      "fix_pr": "PR-CS-1",
+      "status": "accepted-degradation"
+    },
+    {
+      "kind": "degradation",
+      "scope": "cs.consumers.redis_close",
+      "file": "backend/apps/customer_service/consumers.py",
+      "line": 342,
+      "risk": "low",
+      "reason": "Redis 连接释放失败由连接池自行回收",
+      "fix_pr": "PR-CS-1",
+      "status": "accepted-degradation"
+    },
+    {
+      "kind": "degradation",
+      "scope": "cs.serializers.order_no_resolve",
+      "file": "backend/apps/customer_service/serializers.py",
+      "line": 131,
+      "risk": "low",
+      "reason": "订单号回退解析失败时留空，由上层按缺失处理",
+      "fix_pr": "PR-CS-2",
+      "status": "accepted-degradation"
+    },
+    {
+      "kind": "degradation",
+      "scope": "goods.admin_media.idempotency_release",
+      "file": "backend/apps/goods/views/admin_media.py",
+      "line": 144,
+      "risk": "medium",
+      "reason": "幂等令牌释放失败会残留短 TTL 锁，需要指标观察",
+      "fix_pr": "PR-MEDIA-1",
+      "status": "accepted-degradation"
+    },
+    {
+      "kind": "degradation",
+      "scope": "goods.admin_media.idempotency_token",
+      "file": "backend/apps/goods/views/admin_media.py",
+      "line": 127,
+      "risk": "medium",
+      "reason": "幂等令牌写入 Redis 失败时放弃去重，需依赖下游唯一约束",
+      "fix_pr": "PR-MEDIA-1",
+      "status": "accepted-degradation"
+    },
+    {
+      "kind": "degradation",
+      "scope": "goods.services.bloom_add",
+      "file": "backend/apps/goods/services.py",
+      "line": 159,
+      "risk": "low",
+      "reason": "布隆过滤器写入失败只降低召回率，不影响结果正确性",
+      "fix_pr": "PR-CACHE-1",
+      "status": "accepted-degradation"
+    },
+    {
+      "kind": "degradation",
+      "scope": "memory_watchdog.db_conn_close",
+      "file": "backend/middleware/memory_watchdog.py",
+      "line": 69,
+      "risk": "low",
+      "reason": "空闲连接关闭失败由连接池自行回收",
+      "fix_pr": "PR-MEM-1",
+      "status": "accepted-degradation"
+    },
+    {
+      "kind": "degradation",
+      "scope": "memory_watchdog.degraded_flag_clear",
+      "file": "backend/middleware/memory_watchdog.py",
+      "line": 51,
+      "risk": "low",
+      "reason": "内存宽裕时清理降级标志失败",
+      "fix_pr": "PR-MEM-1",
+      "status": "accepted-degradation"
+    },
+    {
+      "kind": "degradation",
+      "scope": "memory_watchdog.degraded_flag_set",
+      "file": "backend/middleware/memory_watchdog.py",
+      "line": 74,
+      "risk": "low",
+      "reason": "降级标志写入失败，本轮降级不生效",
+      "fix_pr": "PR-MEM-1",
+      "status": "accepted-degradation"
+    },
+    {
+      "kind": "degradation",
+      "scope": "memory_watchdog.degraded_flow",
+      "file": "backend/middleware/memory_watchdog.py",
+      "line": 76,
+      "risk": "medium",
+      "reason": "看门狗整体降级流程异常时当前请求放行（fail-open）",
+      "fix_pr": "PR-MEM-1",
+      "status": "accepted-degradation"
+    },
+    {
+      "kind": "degradation",
+      "scope": "memory_watchdog.local_cache_clear",
+      "file": "backend/middleware/memory_watchdog.py",
+      "line": 62,
+      "risk": "low",
+      "reason": "本地缓存清理失败，内存回收退化为下次检查",
+      "fix_pr": "PR-MEM-1",
+      "status": "accepted-degradation"
+    },
+    {
+      "kind": "degradation",
+      "scope": "promotion.services.notify_approved",
+      "file": "backend/apps/promotion/services.py",
+      "line": 592,
+      "risk": "low",
+      "reason": "通过通知发送失败不阻断审核结果落库",
+      "fix_pr": "PR-PROMO-1",
+      "status": "accepted-degradation"
+    },
+    {
+      "kind": "degradation",
+      "scope": "promotion.services.notify_rejected",
+      "file": "backend/apps/promotion/services.py",
+      "line": 575,
+      "risk": "low",
+      "reason": "驳回通知发送失败不阻断审核结果落库",
+      "fix_pr": "PR-PROMO-1",
+      "status": "accepted-degradation"
+    },
+    {
+      "kind": "degradation",
+      "scope": "rbac.services.cache_version_write",
+      "file": "backend/apps/rbac/services.py",
+      "line": 100,
+      "risk": "low",
+      "reason": "权限缓存版本号写入失败只影响缓存失效及时性",
+      "fix_pr": "PR-RBAC-1",
+      "status": "accepted-degradation"
+    },
+    {
+      "kind": "degradation",
+      "scope": "users.email_service.template_read",
+      "file": "backend/apps/users/email_service.py",
+      "line": 65,
+      "risk": "low",
+      "reason": "邮件模板读取失败时回退默认模板",
+      "fix_pr": "PR-MAIL-1",
+      "status": "accepted-degradation"
+    },
+    {
+      "kind": "degradation",
+      "scope": "utils.cache.local_delete",
+      "file": "backend/utils/cache.py",
+      "line": 176,
+      "risk": "low",
+      "reason": "L1 本地缓存删除失败，可能读到短 TTL 旧值",
+      "fix_pr": "PR-CACHE-1",
+      "status": "accepted-degradation"
+    },
+    {
+      "kind": "degradation",
+      "scope": "utils.cache.local_set",
+      "file": "backend/utils/cache.py",
+      "line": 155,
+      "risk": "low",
+      "reason": "L1 本地缓存写入失败，回落到主缓存",
+      "fix_pr": "PR-CACHE-1",
+      "status": "accepted-degradation"
+    },
+    {
+      "kind": "degradation",
+      "scope": "utils.cache.local_setex",
+      "file": "backend/utils/cache.py",
+      "line": 168,
+      "risk": "low",
+      "reason": "L1 缓存续期失败，不影响主缓存一致性",
+      "fix_pr": "PR-CACHE-1",
+      "status": "accepted-degradation"
+    },
+    {
+      "kind": "degradation",
+      "scope": "utils.cache.lock_release",
+      "file": "backend/utils/cache.py",
+      "line": 330,
+      "risk": "medium",
+      "reason": "分布式锁释放失败会等 TTL 到期，需要观察超时率",
+      "fix_pr": "PR-CACHE-2",
+      "status": "accepted-degradation"
+    },
+    {
+      "kind": "degradation",
+      "scope": "utils.cache.scan_delete",
+      "file": "backend/utils/cache.py",
+      "line": 220,
+      "risk": "low",
+      "reason": "Redis SCAN 批量删除不可用时回退逐个删除",
+      "fix_pr": "PR-CACHE-1",
+      "status": "accepted-degradation"
+    },
+    {
+      "kind": "degradation",
+      "scope": "utils.exception_middleware.request_cache_clear",
+      "file": "backend/utils/exception_middleware.py",
+      "line": 36,
+      "risk": "low",
+      "reason": "请求级权限缓存清理失败，权限缓存有 TTL 兜底",
+      "fix_pr": "PR-RBAC-1",
+      "status": "accepted-degradation"
+    },
+    {
+      "kind": "degradation",
+      "scope": "utils.operation_log.write",
+      "file": "backend/utils/operation_log_middleware.py",
+      "line": 73,
+      "risk": "low",
+      "reason": "操作日志落盘失败不阻断业务",
+      "fix_pr": "PR-OPSLOG-1",
+      "status": "accepted-degradation"
+    },
+    {
+      "kind": "degradation",
+      "scope": "utils.upload_async.semaphore_release",
+      "file": "backend/utils/upload_async.py",
+      "line": 69,
+      "risk": "medium",
+      "reason": "上传并发信号量释放失败会导致容量被永久占用",
+      "fix_pr": "PR-UPLOAD-1",
+      "status": "accepted-degradation"
+    },
+    {
+      "kind": "degradation",
+      "scope": "utils.upload_security.rewind",
+      "file": "backend/utils/upload_security.py",
+      "line": 195,
+      "risk": "high",
+      "reason": "无法复位上传流指针时必须 fail-closed，已改为记录后抛出",
+      "fix_pr": "PR-SEC-1",
+      "status": "fixed-fail-closed"
+    },
+    {
+      "kind": "degradation",
+      "scope": "utils.upload_security.rewind",
+      "file": "backend/utils/upload_security.py",
+      "line": 195,
+      "risk": "high",
+      "reason": "无法复位上传流指针时必须 fail-closed，已改为记录后抛出",
+      "fix_pr": "PR-SEC-1",
+      "status": "fixed-fail-closed"
+    }
+  ]
+}

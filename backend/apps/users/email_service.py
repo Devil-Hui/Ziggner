@@ -52,6 +52,7 @@ _patch_gmail_proxy()
 
 from apps.users.models import EmailTemplate
 from utils.html_sanitize import sanitize_email_html
+from utils.exception_logging import log_swallowed_exception
 
 
 def _get_template(template_type: str):
@@ -60,8 +61,8 @@ def _get_template(template_type: str):
         tpl = EmailTemplate.objects.filter(template_type=template_type, is_active=True).first()
         if tpl:
             return tpl
-    except Exception:
-        pass
+    except Exception as exc:
+        log_swallowed_exception('users.email_service.template_read', exc)
     return None
 
 

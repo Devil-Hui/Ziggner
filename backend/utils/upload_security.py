@@ -9,6 +9,7 @@ import warnings
 
 from PIL import Image, ImageOps
 from django.core.files.uploadedfile import InMemoryUploadedFile
+from utils.exception_logging import log_swallowed_exception
 
 
 class UploadValidationError(ValueError):
@@ -189,6 +190,8 @@ def strip_exif(upload):
         # 任何异常都回退到原始文件，绝不让上传失败
         try:
             upload.seek(0)
-        except Exception:
-            pass
+        except Exception as exc:
+            # fail-closed：无法复位指针意味着上传内容不可信，必须让上传失败而不是带伤放行
+            log_swallowed_exception('utils.upload_security.rewind', exc)
+            raise
         return upload
