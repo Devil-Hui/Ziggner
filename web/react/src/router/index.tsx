@@ -8,7 +8,6 @@ const ProductDetail = lazy(() => import('../pages/ProductDetail/ProductDetail'))
 const Cart = lazy(() => import('../pages/Cart/Cart'))
 const Checkout = lazy(() => import('../pages/Checkout/Checkout'))
 const PaymentReturn = lazy(() => import('../pages/PaymentReturn/PaymentReturn'))
-const MockPayment = lazy(() => import('../pages/MockPayment/MockPayment'))
 const Profile = lazy(() => import('../pages/Profile/Profile'))
 const AuthPage = lazy(() => import('../pages/Auth/AuthPage'))
 const SetPasswordPage = lazy(() => import('../pages/Auth/SetPasswordPage'))
@@ -74,7 +73,6 @@ export const routes: RouteObject[] = [
   { path: '/cart', element: <Suspense fallback={<PageLoading />}><Cart /></Suspense> },
   { path: '/checkout', element: <Suspense fallback={<PageLoading />}><Checkout /></Suspense> },
   { path: '/payment/return', element: <Suspense fallback={<PageLoading />}><PaymentReturn /></Suspense> },
-  { path: '/mock-payment/:paymentNo', element: <Suspense fallback={<PageLoading />}><MockPayment /></Suspense> },
   { path: '/profile', element: <Suspense fallback={<PageLoading />}><Profile /></Suspense> },
   { path: '/auth/set-password', element: <Suspense fallback={<PageLoading />}><SetPasswordPage /></Suspense> },
   { path: '/forgot-password', element: <Suspense fallback={<PageLoading />}><ForgotPasswordPage /></Suspense> },

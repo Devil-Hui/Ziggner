@@ -12,7 +12,7 @@ from utils.response_codes import Messages
 from utils.exceptions import api_error_response, ErrorCodes
 from .serializers import (
     CreatePaymentSerializer, PaymentStatusSerializer, CreateRefundSerializer,
-    RefundStatusSerializer, MockPaymentScenarioSerializer,
+    RefundStatusSerializer,
 )
 from .models import RefundLog
 from .services import PaymentService
@@ -60,32 +60,6 @@ class CreatePaymentView(BaseApiView):
             return api_error_response(
                 ErrorCodes.PAYMENT_FAILED, Messages.PAYMENT_GATEWAY_ERROR, status_code=502,
             )
-        return Response(result)
-
-
-class MockPaymentCompleteView(BaseApiView):
-    """Development/staging-only authenticated payment simulator."""
-    permission_classes = [IsAuthenticated]
-    throttle_classes = [ScopedRateThrottle]
-    throttle_scope = 'payment_mock'
-
-    @extend_schema(
-        request=MockPaymentScenarioSerializer,
-        responses={200: OpenApiResponse(description='Mock payment scenario processed')},
-    )
-    def post(self, request, payment_no):
-        serializer = MockPaymentScenarioSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        try:
-            result = PaymentService.simulate_mock_payment(
-                request.user,
-                payment_no,
-                serializer.validated_data['scenario'],
-            )
-        except ValueError as exc:
-            if str(exc) in {'MOCK_PAYMENT_UNAVAILABLE', 'PAYMENT_NOT_FOUND'}:
-                return Response({'detail': Messages.PAYMENT_NOT_FOUND}, status=404)
-            raise
         return Response(result)
 
 

@@ -366,27 +366,7 @@ export const publicAPI = {
   cancelOrder: (orderNo: string, reason?: string) =>
     post('/order/' + orderNo + '/cancel/', { reason: reason || '' }),
 
-  // ── 支付 ──
-  /** 创建支付 */
-  createPayment: (orderNo: string, method: string) =>
-    post('/payment/create/', { order_no: orderNo, method }),
-
-  /** 查询支付状态 */
-  getPaymentStatus: (orderNo: string) =>
-    get('/payment/status/' + orderNo + '/'),
-
-  /** 申请退款 */
-  requestRefund: (
-    orderNo: string,
-    reason?: string,
-    amount?: number,
-    idempotencyKey = `refund-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-  ) =>
-    post(
-      '/payment/refund/',
-      { order_no: orderNo, reason: reason || '', amount },
-      { headers: { 'Idempotency-Key': idempotencyKey } },
-    ),
+  // ── 支付统一走 api/payment.ts（create/status/refund），此处不再保留第二套封装 ──
 
   // ── 地址 ──
   /** 获取地址列表 */

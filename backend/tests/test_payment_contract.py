@@ -49,3 +49,10 @@ class PaymentEnumContractTests(SimpleTestCase):
             set(OrderStatus.values),
             {'pending_payment', 'paid', 'shipped', 'delivered', 'completed', 'cancelled'},
         )
+
+
+class DeadEntryGuardTests(SimpleTestCase):
+    def test_mock_simulator_endpoint_is_removed(self):
+        from apps.payment.urls import urlpatterns
+        paths = [str(p.pattern) for p in urlpatterns]
+        self.assertFalse(any('mock' in p for p in paths), paths)

@@ -1,5 +1,3 @@
-import hashlib
-import hmac
 import json
 import logging
 import re
@@ -36,36 +34,6 @@ _IDEMPOTENT_TTL = 86400 * 7  # 7 天
 
 
 class PaymentService:
-
-    @staticmethod
-    def simulate_mock_payment(user, payment_no: str, scenario: str) -> dict:
-        if not settings.ENABLE_MOCK_PAYMENT:
-            raise ValueError('MOCK_PAYMENT_UNAVAILABLE')
-        if scenario not in {'success', 'failure', 'cancel', 'timeout'}:
-            raise ValueError('MOCK_SCENARIO_INVALID')
-
-        payment = PaymentLog.objects.filter(
-            user=user,
-            payment_no=payment_no,
-            method='mock',
-        ).first()
-        if not payment:
-            raise ValueError('PAYMENT_NOT_FOUND')
-
-        payload = {
-            'gateway_payment_id': payment.gateway_payment_id,
-            'event_id': f'mock-simulator:{payment.payment_no}:{scenario}',
-            'scenario': scenario,
-            'amount': str(payment.amount),
-            'currency': payment.currency,
-        }
-        raw_body = json.dumps(payload, separators=(',', ':'))
-        signature = hmac.new(
-            settings.MOCK_PAYMENT_SECRET.encode(),
-            raw_body.encode(),
-            hashlib.sha256,
-        ).hexdigest()
-        return PaymentService.handle_webhook('mock', raw_body, signature)
 
     # ==================== 发起支付 ====================
 

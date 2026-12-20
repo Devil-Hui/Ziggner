@@ -7,7 +7,7 @@ import { paymentAPI } from '../../api/payment';
 import { publicAPI } from '../../api/public';
 import Button from '../../components/common/Button/Button';
 import { Color, Radius, Spacing, FontSize } from '../../theme/tokens';
-import { getOrderAmounts, getOrderItemImage, markOrderCancelled } from './orderDetailView';
+import { getOrderAmounts, getOrderItemImage } from './orderDetailView';
 import {
   canApplyAfterSale, canCancelOrder, orderStatusColor, refundsForOrder, type RefundListItem,
 } from './orderActions';
@@ -68,7 +68,7 @@ const OrderDetail: React.FC<OrderDetailProps> = () => {
     setActionMsg('');
     try {
       await publicAPI.cancelOrder(order_no!, cancelReason);
-      setOrder(current => current ? markOrderCancelled(current, cancelReason) : current);
+      // 状态以服务端为准，不再本地乐观改写（取消可能失败/并发被支付覆盖）
       setActionMsg(t('store.orderDetail.cancelSuccess'));
       setActionMsgType('success');
       setCancelDialogOpen(false);

@@ -5,7 +5,7 @@ import { Color, Radius, Shadow, FontSize } from '../../theme/tokens'
 
 // 买家端常驻客服入口：除管理台 / 登录 / 支付流程外，所有页面右下角可见
 const HIDDEN_PREFIXES = [
-  '/admin', '/auth', '/mock-payment', '/payment/return', '/login', '/register',
+  '/admin', '/auth', '/payment/return', '/login', '/register',
 ]
 
 const Fab = styled.button<{ $hidden: boolean }>`

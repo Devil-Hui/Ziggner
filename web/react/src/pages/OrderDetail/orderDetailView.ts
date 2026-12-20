@@ -21,10 +21,3 @@ export function getOrderAmounts(order: MoneyFields) {
     payable: money(order.actual_amount),
   }
 }
-
-export function markOrderCancelled<T extends { status: string; cancel_reason?: string }>(
-  order: T,
-  reason: string,
-): T {
-  return { ...order, status: 'cancelled', cancel_reason: reason }
-}

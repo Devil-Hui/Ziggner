@@ -43,18 +43,10 @@ export interface RefundListResult {
   results: RefundResult[]
 }
 
-export type MockPaymentScenario = 'success' | 'failure' | 'cancel' | 'timeout'
-
 export const paymentAPI = {
   /** 发起支付，返回 pay_url 用于重定向跳转 */
   create: (params: CreatePaymentParams) =>
     post<CreatePaymentResult>('/payment/create/', params),
-
-  completeMock: (paymentNo: string, scenario: MockPaymentScenario) =>
-    post<{ status: string; payment_no?: string }>(
-      `/payment/mock/${encodeURIComponent(paymentNo)}/complete/`,
-      { scenario },
-    ),
 
   /** 查询订单支付状态 */
   getStatus: (orderNo: string) =>

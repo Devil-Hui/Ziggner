@@ -22,10 +22,6 @@ class CreatePaymentSerializer(serializers.Serializer):
         return value
 
 
-class MockPaymentScenarioSerializer(serializers.Serializer):
-    scenario = serializers.ChoiceField(choices=('success', 'failure', 'cancel', 'timeout'))
-
-
 class CreateRefundSerializer(serializers.Serializer):
     order_no = serializers.CharField(max_length=32)
     reason = serializers.CharField(max_length=500, required=False, default='')
