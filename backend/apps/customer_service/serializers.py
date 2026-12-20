@@ -7,6 +7,7 @@ from rest_framework import serializers
 from apps.rbac.services import has_role, has_perm
 from apps.rbac.constants import Role
 from .models import Conversation, Message
+from utils.exception_logging import log_swallowed_exception
 
 
 # 会话详情一次返回的最近消息条数；更早的历史走 messages 端点 ?before_id= 分页加载
@@ -126,8 +127,8 @@ def _resolve_card_data(card_data: dict) -> dict:
             order = Order.objects.filter(id=order_id).only('order_no').first()
             if order:
                 resolved['order_no'] = order.order_no
-        except Exception:
-            pass
+        except Exception as exc:
+            log_swallowed_exception('cs.serializers.order_no_resolve', exc)
 
     return resolved
 

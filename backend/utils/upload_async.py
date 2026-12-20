@@ -20,6 +20,7 @@ from celery import shared_task
 from django.conf import settings
 from django.core.cache import cache
 from django.core.files.base import ContentFile
+from utils.exception_logging import log_swallowed_exception
 
 UPLOAD_SEMAPHORE_KEY = "r2:upload:semaphore"
 UPLOAD_SEMAPHORE_MAX = 3  # 全局并发上传上限（2C4G：防 I/O 阻塞拖垮 CPU）
@@ -64,8 +65,8 @@ def _release_slot() -> None:
 
         conn = get_redis_connection("default")
         conn.decr(UPLOAD_SEMAPHORE_KEY)
-    except Exception:
-        pass
+    except Exception as exc:
+        log_swallowed_exception('utils.upload_async.semaphore_release', exc)
 
 
 def enqueue_media_upload(file_obj, prefix: str, content_type: str) -> str:

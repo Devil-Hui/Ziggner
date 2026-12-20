@@ -22,6 +22,7 @@ from rest_framework import status as http_status
 from logging import getLogger
 
 from utils.exceptions import exception_to_envelope, build_error_envelope, ErrorCodes, ErrorCategory
+from utils.exception_logging import log_swallowed_exception
 
 logger = getLogger(__name__)
 
@@ -31,8 +32,8 @@ def _clear_request_cache():
     try:
         from apps.goods.admin_permissions import _clear_request_cache as _clr
         _clr()
-    except Exception:
-        pass
+    except Exception as exc:
+        log_swallowed_exception('utils.exception_middleware.request_cache_clear', exc)
 
 
 class CustomExceptionMiddleware:

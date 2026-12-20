@@ -27,6 +27,7 @@ import redis.asyncio as aioredis
 
 from apps.users.session_auth import ACCESS_COOKIE
 from .policies import ConversationAccessPolicy
+from utils.exception_logging import log_swallowed_exception
 
 logger = logging.getLogger(__name__)
 
@@ -135,14 +136,14 @@ class CustomerServiceConsumer(AsyncWebsocketConsumer):
             self._pubsub_task.cancel()
             try:
                 await self._pubsub_task
-            except (asyncio.CancelledError, Exception):
-                pass
+            except (asyncio.CancelledError, Exception) as exc:
+                log_swallowed_exception('cs.consumers.pubsub_task_cleanup', exc)
             self._pubsub_task = None
         if getattr(self, '_pubsub', None) is not None:
             try:
                 await self._pubsub.aclose()
-            except Exception:
-                pass
+            except Exception as exc:
+                log_swallowed_exception('cs.consumers.pubsub_close', exc)
             self._pubsub = None
 
         # 取消心跳任务
@@ -337,8 +338,8 @@ class CustomerServiceConsumer(AsyncWebsocketConsumer):
             if r is not None:
                 try:
                     r.close()
-                except Exception:
-                    pass
+                except Exception as exc:
+                    log_swallowed_exception('cs.consumers.redis_close', exc)
 
     async def _push_pubsub(self, event):
         """将 pub/sub 事件推送到本 WS 客户端（在 daphne 事件循环执行）"""

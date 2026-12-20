@@ -3,6 +3,7 @@ from django.core.cache import cache
 from django.utils import timezone
 from utils.cache import Cache
 from utils.bloom_filter import BloomFilter
+from utils.exception_logging import log_swallowed_exception
 
 _goods_cache = Cache('goods')
 _status_cache = Cache('spu:status')
@@ -154,8 +155,8 @@ class GoodsCacheService:
             ).values_list('id', flat=True))
             if sku_ids:
                 _sku_bloom.batch_add([f'sku:{sku_id}' for sku_id in sku_ids])
-        except Exception:
-            pass  # Redis 不可用时静默降级
+        except Exception as exc:
+            log_swallowed_exception('goods.services.bloom_add', exc)
 
     @staticmethod
     def add_spu_to_bloom(spu_id: int):

@@ -17,6 +17,7 @@
 import os
 from django.utils import timezone
 from django.conf import settings
+from utils.exception_logging import log_swallowed_exception
 
 LOG_BASE = os.path.join(settings.BASE_DIR, getattr(settings, 'OPERATION_LOG_BASE_DIR', 'logs/operations'))
 
@@ -68,8 +69,8 @@ class OperationLogMiddleware:
                 timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
                 f.write(f'[{timestamp}] {message}\n')
                 f.flush()
-        except Exception:
-            pass  # 日志失败不影响业务
+        except Exception as exc:
+            log_swallowed_exception('utils.operation_log.write', exc)
 
     def __call__(self, request):
         response = self.get_response(request)

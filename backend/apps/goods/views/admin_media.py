@@ -32,6 +32,7 @@ from ..serializers import (
     MediaReorderRequestSerializer,
 )
 from ..services import GoodsCacheService
+from utils.exception_logging import log_swallowed_exception
 
 _logger = logging.getLogger('biz')
 
@@ -122,8 +123,8 @@ def _acquire_media_lock(key: str, ttl: int = 15):
         token = _uuid.uuid4().hex
         if conn.set(key, token, nx=True, ex=ttl):
             return token
-    except Exception:
-        pass
+    except Exception as exc:
+        log_swallowed_exception('goods.admin_media.idempotency_token', exc)
     return None
 
 
@@ -139,8 +140,8 @@ def _release_media_lock(key: str, token: str) -> None:
             "return redis.call('del', KEYS[1]) else return 0 end",
             1, key, token,
         )
-    except Exception:
-        pass
+    except Exception as exc:
+        log_swallowed_exception('goods.admin_media.idempotency_release', exc)
 
 
 class MediaListBySPUView(BaseApiView):
