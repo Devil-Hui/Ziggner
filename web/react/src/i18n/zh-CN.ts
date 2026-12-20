@@ -326,6 +326,7 @@ const zhCN = {
       columnCategory: '分类',
       columnActions: '操作',
       loadFailed: '加载商品失败',
+      loadMore: '加载更多',
       emptyState: '暂无商品，',
       createOne: '新建一个',
       submitReview: '提交审核',

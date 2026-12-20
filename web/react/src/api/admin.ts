@@ -352,6 +352,10 @@ export interface PaginatedData<T> {
   /** page_size 或 size */
   page_size?: number;
   size?: number;
+  next_cursor?: number | string | null;
+  has_more?: boolean;
+  sort?: string;
+  order?: 'asc' | 'desc';
 }
 
 // ==================== API ====================
