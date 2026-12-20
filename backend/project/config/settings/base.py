@@ -733,7 +733,6 @@ NOTIFICATION_LIST_CACHE_TTL = 120
 NOTIFICATION_UNREAD_CACHE_TTL = 60
 
 # Celery 配置 —— 仅 MySQL（SQLAlchemy broker + django-db results），无 Redis/RabbitMQ
-RABBITMQ_URL = os.getenv('RABBITMQ_URL', '')  # 废弃，保留兼容
 
 def _celery_mysql_url():
     user = os.getenv('DB_USER', '')

@@ -4,9 +4,6 @@
 import { get, post, patch } from './request'
 import { resolveMediaUrl } from '../utils/mediaUrl'
 
-// 媒体 URL 解析的唯一实现位于 utils/mediaUrl.ts；此处仅兼容既有 import 路径
-export { resolveMediaUrl }
-
 // ── Types ──
 
 export interface ChatMessage {
