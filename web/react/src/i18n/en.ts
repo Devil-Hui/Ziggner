@@ -1809,6 +1809,11 @@ const en = {
       coupon: 'Coupon',
       noCoupon: 'No Coupon',
       paymentMethod: 'Payment Method',
+      method: {
+        paypal: { label: 'PayPal', desc: 'Pay with your PayPal account or credit card via PayPal' },
+        stripe: { label: 'Credit / Debit Card', desc: 'Visa, Mastercard, American Express, Discover & more' },
+        creem: { label: 'Creem', desc: 'Pay with Creem checkout' },
+      },
       orderSummary: 'Order Summary',
       items: 'Items',
       shipping: 'Shipping',

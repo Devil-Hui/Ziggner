@@ -20,7 +20,7 @@ export const Business = {
     off_sale: 'neutral',
   },
 
-  /** 订单状态 */
+  /** 订单状态 —— 与后端 OrderStatus.values 严格一致；退款是 payment_status，不在此列 */
   OrderStatus: {
     pending_payment: 'warning',
     paid: 'info',
@@ -28,8 +28,6 @@ export const Business = {
     delivered: 'info',
     completed: 'success',
     cancelled: 'neutral',
-    refunding: 'warning',
-    refunded: 'danger',
   },
 
   /** 优惠券状态 */

@@ -251,12 +251,26 @@ class PaymentService:
             elif event_type == 'payment_failed':
                 payment.status = PaymentStatus.FAILED
                 payment.save(update_fields=['status'])
-            elif event_type == 'payment_cancelled':
+            elif event_type in ('payment_cancelled', 'payment_timeout'):
+                # 超时与主动取消同归 CANCELLED：不再落 else 静默存档导致卡在 PENDING。
                 payment.status = PaymentStatus.CANCELLED
                 payment.save(update_fields=['status'])
             elif event_type == 'refund_completed':
                 payment.status = PaymentStatus.REFUNDED
                 payment.save(update_fields=['status'])
+            elif event_type == 'dispute_created':
+                # 拒付不等于支付失败：不反转已完成状态，但必须可观测（落 gateway_data + warning）。
+                payment.gateway_data = {**payment.gateway_data, 'dispute': True, 'webhook': payload}
+                payment.save(update_fields=['gateway_data'])
+                logger.warning('[%s] Dispute opened for payment %s', gateway, payment.payment_no)
+            else:
+                # 白名单外通知：存档但显式标注，避免「未知事件静默卡死」。
+                payment.gateway_data = {
+                    **payment.gateway_data,
+                    'ignored_event': event_type,
+                    'webhook': payload,
+                }
+                payment.save(update_fields=['gateway_data'])
 
         payment.refresh_from_db()
         logger.info(f'[{gateway}] Webhook: {gateway_payment_id} → {payment.status}')

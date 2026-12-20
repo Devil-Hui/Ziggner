@@ -928,12 +928,12 @@ CREEM_PRODUCT_MAP = json.loads(os.getenv('CREEM_PRODUCT_MAP', '{}') or '{}')
 # 支付默认币种
 DEFAULT_CURRENCY = os.getenv('DEFAULT_CURRENCY', 'USD')
 
-# 待支付订单有效期（分钟）：超过后允许用户重新发起支付（旧 pending 标记为取消）
+# 待支付有效期（分钟）—— 订单、支付流水、网关补偿共用同一口径，禁止各自为政。
+# 超过后订单自动取消、pending 流水标记 CANCELLED，迟到收款走自动退款。
 PAYMENT_PENDING_TTL_MINUTES = int(os.getenv('PAYMENT_PENDING_TTL_MINUTES', '15'))
 # 状态查询节流（秒）：同一支付在间隔内不重复调用网关查询，防 DoS / 防网关限流
 PAYMENT_GATEWAY_QUERY_INTERVAL = int(os.getenv('PAYMENT_GATEWAY_QUERY_INTERVAL', '30'))
-# 最大待支付时长（分钟）：超过后视为用户放弃，标记为 CANCELLED，避免无限轮询网关（防死循环）
-PAYMENT_MAX_PENDING_MINUTES = int(os.getenv('PAYMENT_MAX_PENDING_MINUTES', str(24 * 60)))
+PAYMENT_MAX_PENDING_MINUTES = PAYMENT_PENDING_TTL_MINUTES
 
 # ==================== 订单缓存 TTL 配置 ====================
 ORDER_CACHE_TTL = {
@@ -943,7 +943,7 @@ ORDER_CACHE_TTL = {
 
 # ==================== 订单自动任务配置 ====================
 ORDER_AUTO_SETTINGS = {
-    'CANCEL_UNPAID_MINUTES': 15,     # 未支付订单 15 分钟后自动取消
+    'CANCEL_UNPAID_MINUTES': PAYMENT_PENDING_TTL_MINUTES,  # 与支付流水过期同源
     'COMPLETE_DELIVERED_DAYS': 7,    # 已签收 7 天后自动完成
 }
 

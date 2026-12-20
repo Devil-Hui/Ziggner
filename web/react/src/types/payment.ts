@@ -1,8 +1,9 @@
 /** Payment type definitions. */
 
-export type PaymentMethodType = 'stripe' | 'paypal' | 'alipay' | 'mock';
+/** 与后端 PaymentMethod.values 一致；mock 仅供后端测试，不暴露给前端 */
+export type PaymentMethodType = 'stripe' | 'paypal' | 'creem';
 
-export type PaymentStatus = 'pending' | 'success' | 'failed' | 'refunded';
+export type PaymentStatus = 'pending' | 'success' | 'failed' | 'refunded' | 'cancelled';
 
 export interface PaymentSession {
   payment_no: string;

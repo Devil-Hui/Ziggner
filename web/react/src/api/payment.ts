@@ -4,7 +4,7 @@ import { post, get } from './request'
 
 export interface CreatePaymentParams {
   order_no: string
-  method: 'mock' | 'paypal' | 'stripe' | 'alipay'
+  method: 'paypal' | 'stripe' | 'creem'
   success_url: string
   cancel_url: string
 }

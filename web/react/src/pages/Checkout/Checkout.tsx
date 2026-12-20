@@ -724,8 +724,8 @@ const IconCart = () => (
 // ── 支付方式配置 ────────────────────────────────────
 interface PaymentMethodConfig {
   value: string
-  label: string
-  desc: string
+  labelKey: string
+  descKey: string
   icon: React.ReactNode
   iconBg: string
   iconColor: string
@@ -734,24 +734,32 @@ interface PaymentMethodConfig {
 const PAYMENT_METHODS: PaymentMethodConfig[] = [
   {
     value: 'paypal',
-    label: 'PayPal',
-    desc: 'Pay with your PayPal account or credit card via PayPal',
+    labelKey: 'store.checkout.method.paypal.label',
+    descKey: 'store.checkout.method.paypal.desc',
     icon: <IconPayPal />,
     iconBg: '#003087',
     iconColor: '#fff',
   },
   {
     value: 'stripe',
-    label: 'Credit / Debit Card',
-    desc: 'Visa, Mastercard, American Express, Discover & more',
+    labelKey: 'store.checkout.method.stripe.label',
+    descKey: 'store.checkout.method.stripe.desc',
     icon: <IconCreditCard />,
     iconBg: '#635bff',
+    iconColor: '#fff',
+  },
+  {
+    value: 'creem',
+    labelKey: 'store.checkout.method.creem.label',
+    descKey: 'store.checkout.method.creem.desc',
+    icon: <IconCreditCard />,
+    iconBg: '#1f2937',
     iconColor: '#fff',
   },
 ]
 
 const ENABLED_PAYMENT_METHODS = new Set(
-  getCheckoutPaymentMethods(import.meta.env.VITE_ENABLE_MOCK_PAYMENT === 'true'),
+  getCheckoutPaymentMethods(import.meta.env.VITE_ENABLE_CREEM_PAYMENT === 'true'),
 )
 const AVAILABLE_PAYMENT_METHODS = PAYMENT_METHODS.filter(method =>
   ENABLED_PAYMENT_METHODS.has(method.value as CheckoutPaymentMethod),
@@ -1005,8 +1013,8 @@ export default function Checkout() {
                         {m.icon}
                       </PaymentIconBox>
                       <PaymentInfo>
-                        <div className="name">{m.label}</div>
-                        <div className="desc">{m.desc}</div>
+                        <div className="name">{t(m.labelKey)}</div>
+                        <div className="desc">{t(m.descKey)}</div>
                       </PaymentInfo>
                       <PaymentCheck $active={paymentMethod === m.value}>
                         <IconCheck />

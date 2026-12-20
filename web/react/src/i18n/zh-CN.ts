@@ -1808,6 +1808,11 @@ const zhCN = {
       coupon: '优惠券',
       noCoupon: '不使用优惠券',
       paymentMethod: '支付方式',
+      method: {
+        paypal: { label: 'PayPal', desc: '使用 PayPal 账户或信用卡支付' },
+        stripe: { label: '信用卡 / 借记卡', desc: '支持 Visa、Mastercard、American Express 等' },
+        creem: { label: 'Creem', desc: '通过 Creem 结账支付' },
+      },
       orderSummary: '订单摘要',
       items: '商品',
       shipping: '运费',

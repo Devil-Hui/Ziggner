@@ -2,6 +2,24 @@
  * 订单详情页操作可见性与退款契约 —— 单一事实来源。
  * 与后端 apps/payment/serializers.py:RefundStatusSerializer 字段集一一对应。
  */
+import { Business, orderTone, type OrderStatus } from '../../theme/business'
+import { Color } from '../../theme/tokens'
+
+/** 订单状态色只来自 Business.OrderStatus，禁止本地散落 pending/processing/refunding 未知态 */
+export const ORDER_STATUS_KEYS = Object.keys(Business.OrderStatus) as OrderStatus[]
+
+const TONE_COLOR: Record<string, string> = {
+  neutral: Color.text.muted,
+  info: Color.status.info,
+  success: Color.status.success,
+  warning: Color.status.warning,
+  danger: Color.status.error,
+  purple: Color.primary,
+}
+
+export function orderStatusColor(status: string): string {
+  return TONE_COLOR[orderTone(status as OrderStatus)] ?? Color.text.muted
+}
 export const REFUND_CONTRACT_FIELDS = [
   'refund_no', 'order_no', 'payment_no', 'amount', 'reason', 'status',
   'status_display', 'gateway_refund_id', 'created_at', 'updated_at',

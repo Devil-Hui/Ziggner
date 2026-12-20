@@ -9,7 +9,7 @@ import Button from '../../components/common/Button/Button';
 import { Color, Radius, Spacing, FontSize } from '../../theme/tokens';
 import { getOrderAmounts, getOrderItemImage, markOrderCancelled } from './orderDetailView';
 import {
-  canApplyAfterSale, canCancelOrder, refundsForOrder, type RefundListItem,
+  canApplyAfterSale, canCancelOrder, orderStatusColor, refundsForOrder, type RefundListItem,
 } from './orderActions';
 
 interface OrderDetailProps {}
@@ -105,20 +105,8 @@ const OrderDetail: React.FC<OrderDetailProps> = () => {
     }
   };
 
-  /** 订单状态色一律取语义令牌（改令牌即全局联动） */
-  const getStatusColor = (status: string) => {
-    const map: Record<string, string> = {
-      pending: Color.status.warning,
-      pending_payment: Color.status.warning,
-      paid: Color.status.info,
-      processing: Color.status.info,
-      shipped: Color.status.info,
-      delivered: Color.status.success,
-      completed: Color.status.success,
-      cancelled: Color.status.error,
-    };
-    return map[status] || Color.text.muted;
-  };
+  /** 订单状态色取单一事实来源 Business.OrderStatus（orderActions.ts） */
+  const getStatusColor = orderStatusColor;
 
   // 操作可见性与后端状态机同源（orderActions.ts）；paid 不再显示必 403 的取消/退款按钮。
   const canCancel = order ? canCancelOrder(order.status) : false;

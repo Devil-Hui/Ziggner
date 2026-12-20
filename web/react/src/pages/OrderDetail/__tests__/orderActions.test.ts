@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
-  REFUND_CONTRACT_FIELDS, canApplyAfterSale, canCancelOrder, refundsForOrder,
-  type RefundListItem,
+  ORDER_STATUS_KEYS, REFUND_CONTRACT_FIELDS, canApplyAfterSale, canCancelOrder,
+  orderStatusColor, refundsForOrder, type RefundListItem,
 } from '../orderActions'
 
 const refund = (order_no: string): RefundListItem => ({
@@ -44,5 +44,18 @@ describe('订单操作可见性与后端一致', () => {
     for (const status of ['pending_payment', 'paid', 'shipped', 'cancelled']) {
       expect(canApplyAfterSale(status)).toBe(false)
     }
+  })
+
+  it('订单状态色表与后端 OrderStatus 一致，无 pending/processing/refunding 残留', () => {
+    expect([...ORDER_STATUS_KEYS].sort()).toEqual([
+      'cancelled', 'completed', 'delivered', 'paid', 'pending_payment', 'shipped',
+    ])
+    for (const legacy of ['pending', 'processing', 'refunding', 'refunded']) {
+      expect(ORDER_STATUS_KEYS).not.toContain(legacy as never)
+    }
+  })
+
+  it('未知状态色兜底可观测而非崩溃', () => {
+    expect(orderStatusColor('totally_unknown')).toBeTruthy()
   })
 })

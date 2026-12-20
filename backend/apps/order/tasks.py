@@ -98,14 +98,3 @@ def auto_complete_orders(self):
     if count:
         logger.info(f'Auto-completed {count} delivered orders')
     return {'completed': count}
-
-
-@shared_task(
-    bind=True,
-    max_retries=1,
-    default_retry_delay=30,
-    queue='default',
-)
-def check_timeout_payments(self):
-    """检查已支付订单是否超时未确认（保留给后续支付回调用）"""
-    pass
