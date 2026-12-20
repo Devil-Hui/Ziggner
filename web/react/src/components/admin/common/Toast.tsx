@@ -129,14 +129,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const timers = useRef<Record<number, ReturnType<typeof setTimeout>>>({})
 
   useEffect(() => {
+    const activeTimers = timers.current
     const fn: Listener = item => {
       setItems(prev => [...prev.slice(-4), item])
-      timers.current[item.id] = setTimeout(() => dismiss(item.id), item.duration)
+      activeTimers[item.id] = setTimeout(() => dismiss(item.id), item.duration)
     }
     listeners.add(fn)
     return () => {
       listeners.delete(fn)
-      Object.values(timers.current).forEach(clearTimeout)
+      Object.values(activeTimers).forEach(clearTimeout)
     }
   }, [])
 

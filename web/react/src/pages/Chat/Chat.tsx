@@ -756,13 +756,6 @@ export default function Chat() {
     }
   }, [conversations, activeId])
 
-  // Load conversation detail whenever activeId changes
-  useEffect(() => {
-    if (activeId) {
-      loadConversation(activeId)
-    }
-  }, [activeId])
-
   // ── Load conversation detail ──
   const loadConversation = useCallback(async (convId: number) => {
     try {
@@ -772,6 +765,13 @@ export default function Chat() {
       // ignore
     }
   }, [])
+
+  // Load conversation detail whenever activeId changes
+  useEffect(() => {
+    if (activeId) {
+      loadConversation(activeId)
+    }
+  }, [activeId, loadConversation])
 
   // ── WebSocket integration ──
   const handleWSMessage = useCallback((data: Record<string, unknown>) => {
@@ -1023,7 +1023,7 @@ export default function Chat() {
   }
 
   // ── Map backend message to ChatBubble props ──
-  const mapMessage = (msg: ChatMessage) => {
+  const mapMessage = useCallback((msg: ChatMessage) => {
     // 归属判断：优先按消息发送者是否当前登录用户（覆盖"管理员在 C 端聊天"等场景，
     // 此时后端 sender_type='admin' 但实际是自己发的）；无 sender 信息时回退 sender_type。
     const isMine: boolean = msg.sender
@@ -1077,7 +1077,7 @@ export default function Chat() {
       cartItems: undefined,
       receipt,
     }
-  }
+  }, [currentUser?.id])
 
   // ── Filtered & mapped messages ──
   const filteredMessages = useMemo(() => {
@@ -1093,7 +1093,7 @@ export default function Chat() {
         if (msgFilter === 'product_card') return m.type === 'product_card' || m.type === 'product_link'
         return true
       })
-  }, [activeConv?.messages, msgFilter])
+  }, [activeConv?.messages, msgFilter, mapMessage])
 
   const isOtherTyping = !isInputDisabled && isTyping
 

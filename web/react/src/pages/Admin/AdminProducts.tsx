@@ -8,6 +8,7 @@ import { Skeleton, Empty, RefreshButton } from '../../components/admin/common'
 import { adminAPI } from '../../api/admin'
 import { useAdminAuth } from '../../store/AdminAuthContext'
 import { useTranslation } from '../../i18n'
+import { formatMoney } from '../../store/CurrencyContext'
 import ChatLink from '../../components/admin/ChatLink'
 import ChatFloatWidget from '../../components/admin/common/ChatFloatWidget'
 import {
@@ -311,7 +312,7 @@ interface SPUItem {
 }
 
 const PAGE_SIZE = 20
-const fmtPrice = (v: string) => Number(v).toLocaleString('en-US', { minimumFractionDigits: 2 })
+const fmtPrice = (v: string) => formatMoney(Number(v))
 /** 预览地址：库里可能存相对路径，统一补全成绝对 URL；无预览页时返回空串（不渲染入口） */
 const previewHrefOf = (item: SPUItem) =>
   item.preview_url ? resolveMediaUrl(item.preview_url) || item.preview_url : ''
@@ -744,7 +745,7 @@ const ProductCard = memo(function ProductCard({
         </CardBadges>
       </CardMain>
       <CardRight>
-        <CardPrice>{item.price_range ? `$${fmtPrice(item.price_range.min)} – $${fmtPrice(item.price_range.max)}` : '-'}</CardPrice>
+        <CardPrice>{item.price_range ? `${fmtPrice(item.price_range.min)} – ${fmtPrice(item.price_range.max)}` : '-'}</CardPrice>
         <Actions>
           <ActionBtn onClick={() => onEdit(item.id)}>{t('common.edit')}</ActionBtn>
           {item.status === 'draft' && (

@@ -263,7 +263,7 @@ export function SmartDataTable<T extends Record<string, any>>({
   stickyHeader = false,
 }: SmartDataTableProps<T>) {
   const { t } = useTranslation()
-  const source = (dataSource ?? data ?? []) as T[]
+  const source = useMemo(() => (dataSource ?? data ?? []) as T[], [dataSource, data])
 
   /* 排序：受控（onSortChange）走服务端；否则客户端 */
   const [localSort, setLocalSort] = useState<{ field: string; order: SortOrder }>({

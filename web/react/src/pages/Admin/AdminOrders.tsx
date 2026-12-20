@@ -6,6 +6,7 @@ import { Select, Input as SearchInput } from '../../components/admin/common/ui'
 import PromptDialog from '../../components/admin/common/PromptDialog'
 import { RefreshButton } from '../../components/admin/common'
 import { useTranslation } from '../../i18n'
+import { formatMoney } from '../../store/CurrencyContext'
 import { formatDateTime } from '../../utils/helpers'
 import { orderAPI, type OrderSummary, type ChannelStatsItem } from '../../api/order'
 import {
@@ -268,7 +269,7 @@ function normalizeList<T>(data: unknown): { results: T[]; count: number } {
 
 function money(v: unknown) {
   const n = Number(v)
-  return Number.isFinite(n) ? `$${n.toLocaleString('en-US', { minimumFractionDigits: 2 })}` : '-'
+  return Number.isFinite(n) ? formatMoney(n) : '-'
 }
 
 function orderNoFromAfterSale(row: AfterSaleRow): string {

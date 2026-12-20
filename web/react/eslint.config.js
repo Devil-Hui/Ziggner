@@ -16,7 +16,17 @@ export default [
       'react-hooks/exhaustive-deps': 'warn',
       // Virtuoso 在 React 19 下容器 0 高不渲染（已证明不可行）；用普通滚动列表。
       'no-restricted-imports': ['error', {
-        paths: [{ name: 'react-virtuoso', message: 'Virtuoso 在 React 19 下不渲染，勿回退。' }],
+        paths: [
+          { name: 'react-virtuoso', message: 'Virtuoso 在 React 19 下不渲染，勿回退。' },
+          {
+            name: '@/components/admin/common/StatusBadge',
+            message: 'StatusBadge 只保留 design-system 实现，旧 common 实现已删除。',
+          },
+          {
+            name: '../../components/admin/common/StatusBadge',
+            message: 'StatusBadge 只保留 design-system 实现，旧 common 实现已删除。',
+          },
+        ],
       }],
       // 界面文案必须走 i18n。历史上 9 个提交（0fc3437 / e34042f / 1eeeaf7 …）
       // 都是漏翻译或 key 写错导致的返工，规则化后这类改动会被 CI 直接拦下。
@@ -25,6 +35,14 @@ export default [
         {
           selector: 'JSXText[value=/[一-鿿]/]',
           message: '界面文案必须用 t() 走 i18n，不要硬编码中文。',
+        },
+        {
+          selector: 'JSXText[value=/[¥￥]/]',
+          message: '金额必须走 formatMoney，不要硬编码币种符号。',
+        },
+        {
+          selector: 'JSXAttribute[name.name=/(aria-label|title|placeholder|alt)/] > Literal[value=/[¥￥]/]',
+          message: '金额必须走 formatMoney，不要硬编码币种符号。',
         },
         {
           selector: "ConditionalExpression[test.name='isZh'][consequent.type='Literal'][alternate.type='Literal']",

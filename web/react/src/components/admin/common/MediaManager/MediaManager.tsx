@@ -179,7 +179,7 @@ export default function MediaManager({
       })
       setShowImageDialog(true)
     },
-    [isEditMode, items]
+    [isEditMode, items, showToast, t]
   )
 
   // ── 裁剪完成处理 ──
@@ -283,7 +283,7 @@ export default function MediaManager({
         notifyChange(updated)
       }
     },
-    [isEditMode, savedItems, pendingItems, items, notifyChange]
+    [isEditMode, savedItems, pendingItems, items, notifyChange, showToast, t]
   )
 
   const handleConfirmDeleteActive = useCallback(async () => {
