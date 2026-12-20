@@ -86,12 +86,24 @@ def main() -> int:
     baseline_ble = {i['key'] for i in items if i.get('kind') == 'ble001'}
 
     problems: list[str] = []
+    seen_scopes: set[str] = set()
+    seen_ble: set[str] = set()
     for item in items:
         for field in ('kind', 'risk', 'reason', 'fix_pr', 'status'):
             if not str(item.get(field, '')).strip():
                 problems.append(f"baseline item missing {field}: {item}")
         if item.get('risk') not in ALLOWED_RISKS:
             problems.append(f"baseline item has invalid risk: {item}")
+        if item.get('kind') == 'degradation':
+            scope = item.get('scope')
+            if scope in seen_scopes:
+                problems.append(f'duplicate baseline scope: {scope}')
+            seen_scopes.add(scope)
+        if item.get('kind') == 'ble001':
+            key = item.get('key')
+            if key in seen_ble:
+                problems.append(f'duplicate baseline BLE001: {key}')
+            seen_ble.add(key)
 
     current_scopes, current_ble, silent, _ = collect()
     for location in silent:
