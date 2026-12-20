@@ -31,41 +31,51 @@ export function ProtectedRoute({ children }: { children?: ReactNode }) {
 }
 
 /**
- * 定义哪些路由需要什么角色权限
- * 路由路径 → 允许的角色列表
+ * 路由 → 允许的角色列表。
+ *
+ * 角色名与**后端 RBAC 枚举一致**（superadmin / ops / admin_leader / admin_member），
+ * 不再使用前端自造的 'leader' / 'member' 别名 —— 两套命名必然漂移。
+ *
+ * 角色只决定"能不能进这个页面"。页面内具体操作的可见性用
+ * useAdminAuth().hasPermission(权限码) 判定，权限码来自后端 /rbac/me。
  */
 const ROUTE_PERMISSIONS: Record<string, string[]> = {
-  '/admin/products': ['superadmin', 'leader', 'member'],
-  '/admin/categories': ['superadmin', 'leader'],
-  '/admin/brands': ['superadmin', 'leader'],
-  '/admin/tags': ['superadmin', 'leader'],
-  '/admin/orders': ['superadmin', 'leader', 'member'],
-  '/admin/chat': ['superadmin', 'leader', 'member'],
-  '/admin/email-templates': ['superadmin', 'leader', 'member'],
-  '/admin/notifications': ['superadmin', 'leader', 'member'],
-  '/admin/applications': ['superadmin', 'leader', 'member'],
-  '/admin/coupons': ['superadmin', 'leader'],
-  '/admin/activities': ['superadmin', 'leader'],
-  '/admin/audit-logs': ['superadmin', 'leader'],
-  '/admin/recycle-bin': ['superadmin', 'leader'],
-  '/admin/groups': ['superadmin', 'leader'],
-  '/admin/tasks': ['superadmin', 'leader', 'member'],
-  '/admin/rbac': ['superadmin'],
+  // 后端守卫：goods.spu.read / goods.spu.write
+  '/admin/products': ['superadmin', 'ops', 'admin_leader', 'admin_member'],
+  // 后端守卫：goods.category.write（仅超管与组长；分类是组长+超管双层审批）
+  '/admin/categories': ['superadmin', 'admin_leader'],
+  // 后端守卫：goods.brand.write / goods.tag.write —— 仅超管（品牌/标签为全局资源）
+  '/admin/brands': ['superadmin'],
+  '/admin/tags': ['superadmin'],
+  // 后端守卫：order.read
+  '/admin/orders': ['superadmin', 'ops', 'admin_leader', 'admin_member'],
+  // 后端守卫：cs.conversation.read
+  '/admin/chat': ['superadmin', 'ops', 'admin_leader', 'admin_member'],
+  // 后端守卫：users.email_template.read —— 仅运维与超管（邮件模板属系统配置）
+  '/admin/email-templates': ['superadmin', 'ops'],
+  '/admin/notifications': ['superadmin', 'ops', 'admin_leader', 'admin_member'],
+  // 后端守卫：goods.application.review（待审）/ goods.spu.write（我的申请）
+  '/admin/applications': ['superadmin', 'admin_leader', 'admin_member'],
+  // 后端守卫：promotion.coupon.write
+  '/admin/coupons': ['superadmin', 'admin_leader'],
+  // 后端守卫：promotion.activity.write
+  '/admin/activities': ['superadmin', 'admin_leader'],
+  // 后端守卫：goods.spu.read（商品审计日志）/ rbac.audit.read（操作日志）
+  '/admin/audit-logs': ['superadmin', 'ops', 'admin_leader'],
+  // 后端守卫：goods.recycle.restore
+  '/admin/recycle-bin': ['superadmin', 'admin_leader'],
+  // 后端守卫：goods.group.write（建组改组）/ goods.spu.read（成员列表）
+  '/admin/groups': ['superadmin', 'admin_leader'],
+  // 后端守卫：goods.spu.read
+  '/admin/tasks': ['superadmin', 'ops', 'admin_leader', 'admin_member'],
+  // 后端守卫：rbac.matrix.read —— 运维与超管
+  '/admin/rbac': ['superadmin', 'ops'],
   // 工作台：所有管理角色可见（验收默认首页，此前未注册导致 default-deny 误伤而不可达）
-  '/admin/dashboard': ['superadmin', 'leader', 'member'],
-  '/admin/import': ['superadmin', 'leader', 'member'],
+  '/admin/dashboard': ['superadmin', 'ops', 'admin_leader', 'admin_member'],
+  // 后端守卫：goods.import.execute
+  '/admin/import': ['superadmin', 'admin_leader'],
   // 优惠券推广码详情页（coupons 下的子路由），此前未注册导致不可达
-  '/admin/coupons/promo': ['superadmin', 'leader', 'member'],
-}
-
-/**
- * 获取当前用户的角色标签
- */
-function getUserRole(isSuperAdmin: boolean, isGroupLeader: boolean, isGroupMember: boolean): string {
-  if (isSuperAdmin) return 'superadmin'
-  if (isGroupLeader) return 'leader'
-  if (isGroupMember) return 'member'
-  return 'none'
+  '/admin/coupons/promo': ['superadmin', 'admin_leader'],
 }
 
 /**
@@ -89,7 +99,7 @@ export function RoleProtectedRoute({ children }: { children?: ReactNode }) {
 
   // 未登录或没有任何管理角色 -> 退回登录页
   // （修复旧逻辑把 'none' 角色重定向到 /admin/products 自身造成的死循环）
-  if (role === 'none') {
+  if (role === 'none' || role === 'customer') {
     return <Navigate to="/admin/login" state={{ from: location }} replace />
   }
 
@@ -125,8 +135,7 @@ export function RoleProtectedRoute({ children }: { children?: ReactNode }) {
  * 返回当前用户可访问的菜单项路径列表
  */
 export function useAllowedMenuPaths(): string[] {
-  const { isSuperAdmin, isGroupLeader, isGroupMember } = useAdminAuth()
-  const role = getUserRole(isSuperAdmin, isGroupLeader, isGroupMember)
+  const { role } = useAdminAuth()
 
   return Object.entries(ROUTE_PERMISSIONS)
     .filter(([, allowedRoles]) => allowedRoles.includes(role))

@@ -7,6 +7,7 @@ import { Select, Input as SearchInput } from '../../components/admin/common/ui'
 import { Skeleton, Empty, RefreshButton } from '../../components/admin/common'
 import { adminAPI } from '../../api/admin'
 import { useAdminAuth } from '../../store/AdminAuthContext'
+import { PERM } from '../../permissions/perms'
 import { useTranslation } from '../../i18n'
 import { formatMoney } from '../../store/CurrencyContext'
 import ChatLink from '../../components/admin/ChatLink'
@@ -320,12 +321,14 @@ const previewHrefOf = (item: SPUItem) =>
 export default function AdminProducts() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { hasPermission } = useAdminAuth()
-  const canSubmit = hasPermission('product.create')
-  const canEdit = hasPermission('product.edit')
-  const canAudit = hasPermission('product.audit')
-  const canDelete = hasPermission('product.delete')
-  const canPublish = hasPermission('product.publish')
+  const { hasPermission, isSuperAdmin } = useAdminAuth()
+  // 权限码与后端一致（backend/apps/rbac/constants.py），避免前端自造码导致恒为 false
+  const canSubmit = hasPermission(PERM.GOODS_SPU_WRITE)
+  const canEdit = hasPermission(PERM.GOODS_SPU_WRITE)
+  const canAudit = hasPermission(PERM.GOODS_SPU_AUDIT)
+  // 删除商品后端是 IsSuperAdmin 守卫（SPUAdminDeleteView），没有对应权限点
+  const canDelete = isSuperAdmin
+  const canPublish = hasPermission(PERM.GOODS_SPU_WRITE)
 
   /* URL State：视图 / 筛选 / 搜索 / 分页（刷新不丢、可分享、Back 有效） */
   const [view, setView] = useUrlState<'card' | 'list'>('view', 'card')

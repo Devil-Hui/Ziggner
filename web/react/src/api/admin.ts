@@ -657,6 +657,9 @@ export const adminAPI = {
     post(`/users/email/templates/${templateType}/reset/`),
 
   // RBAC — 角色 × 权限矩阵 + 用户角色（管理面 /api/admin/users/，按 account_no 指认）
+  // 当前用户的有效角色与权限点 —— 前端权限判定的唯一真源
+  getRbacMe: () =>
+    get<RbacMe>('/rbac/me'),
   getRbacMatrix: () =>
     get<RbacMatrix>('/rbac/matrix'),
   updateRbacRole: (role: string, permCodes: string[]) =>
@@ -681,6 +684,16 @@ export interface EmailTemplateItem {
 export interface RbacRole {
   value: string;
   label: string;
+}
+
+/** 当前用户的有效角色与权限点（GET /rbac/me） */
+export interface RbacMe {
+  roles: string[];
+  permissions: string[];
+  is_superadmin: boolean;
+  is_ops: boolean;
+  is_admin_leader: boolean;
+  is_admin_member: boolean;
 }
 
 export interface RbacPermission {

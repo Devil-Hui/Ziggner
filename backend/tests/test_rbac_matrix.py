@@ -11,10 +11,13 @@
 
 运行：pytest backend/tests/test_rbac_matrix.py -v
 """
+import re
+from pathlib import Path
+
 import pytest
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from rest_framework.test import APIClient
 
 from apps.rbac.constants import (
@@ -30,6 +33,21 @@ from apps.rbac.models import RolePermission, UserRole
 from apps.rbac.services import get_user_perms, has_perm, has_role
 
 pytestmark = pytest.mark.integration
+
+
+def _find_frontend_root() -> Path:
+    """定位 web/react 源码根（跨仓契约测试用）。"""
+    import os
+    env = os.getenv('ZIGGNER_FRONTEND')
+    if env and (Path(env) / 'package.json').exists():
+        return Path(env).resolve()
+    here = Path(__file__).resolve()
+    for base in [here.parent, *here.parents]:
+        for rel in ('web/react', 'Ziggner/Ziggner/web/react', 'Ziggner/web/react'):
+            cand = base / rel
+            if (cand / 'package.json').exists():
+                return cand
+    return Path('/nonexistent')
 
 
 class RoleMatrixContractTests(TestCase):
@@ -308,4 +326,136 @@ class RbacUserListRobustnessTests(TestCase):
         by_name = {r['username']: r for r in rows}
         self.assertEqual(
             by_name['rbac_list_noprofile']['account_no'], '',
+        )
+
+
+class FrontendPermissionContractTests(SimpleTestCase):
+    """前端权限码必须与后端注册表一一对应。
+
+    根因：前端曾维护**自己的** 27 项权限码表（product.view / order.refund …），
+    与后端 33 项（goods.spu.read / order.aftersale.review …）只有 1 项重合；
+    10 处 hasPermission() 调用用的码在后端注册表里命中 0 个 →
+    所有按权限显隐的按钮恒为不可见。本测试把两套枚举锁死为一套。
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.frontend_root = _find_frontend_root()
+        cls.frontend_files = [
+            p for p in cls.frontend_root.rglob('*')
+            if p.suffix in {'.ts', '.tsx'} and 'node_modules' not in p.parts
+        ]
+
+    def test_frontend_root_found(self):
+        self.assertTrue(
+            self.frontend_root.exists(),
+            '找不到 web/react 源码根；请设置 ZIGGNER_FRONTEND 环境变量',
+        )
+        self.assertTrue(self.frontend_files, '前端源码为空')
+
+    @staticmethod
+    def _strip_comments(text: str) -> str:
+        """去掉行注释与块注释，避免把注释里的示例码当成真实调用。"""
+        text = re.sub(r'/\*.*?\*/', '', text, flags=re.S)
+        return '\n'.join(
+            line.split('//')[0] for line in text.splitlines()
+        )
+
+    def test_frontend_perm_codes_exist_in_backend_registry(self):
+        """前端使用的每个权限码都必须在后端 PERMISSIONS 里注册。
+
+        两种用法都要覆盖：
+          - hasPermission('goods.spu.write')   —— 字面量
+          - hasPermission(PERM.GOODS_SPU_WRITE) —— 常量（需在 perms.ts 里存在）
+        """
+        used_literals: dict[str, list[str]] = {}
+        used_consts: dict[str, list[str]] = {}
+        perms_text = (
+            (self.frontend_root / 'src' / 'permissions' / 'perms.ts').read_text(
+                encoding='utf-8'
+            )
+            if (self.frontend_root / 'src' / 'permissions' / 'perms.ts').exists()
+            else ''
+        )
+        known_consts = set(re.findall(r"^\s*([A-Z][A-Z0-9_]+):", perms_text, re.M))
+
+        for path in self.frontend_files:
+            raw = path.read_text(encoding='utf-8', errors='replace')
+            text = self._strip_comments(raw)
+            for m in re.finditer(
+                r"hasPermission\(\s*['\"]([a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+)['\"]",
+                text,
+            ):
+                used_literals.setdefault(m.group(1), []).append(
+                    f'{path.name}:{text[:m.start()].count(chr(10)) + 1}'
+                )
+            for m in re.finditer(r"hasPermission\(\s*PERM\.([A-Z][A-Z0-9_]+)\s*\)", text):
+                used_consts.setdefault(m.group(1), []).append(
+                    f'{path.name}:{text[:m.start()].count(chr(10)) + 1}'
+                )
+
+        self.assertTrue(
+            used_literals or used_consts,
+            '未找到任何前端 hasPermission 调用点（测试可能已失效）',
+        )
+
+        unknown = sorted(
+            code for code in used_literals
+            if code not in ALL_PERM_CODES
+        )
+        self.assertEqual(
+            unknown, [],
+            '前端使用了后端未注册的权限码（会恒为 false）: '
+            + '; '.join(f'{c} @ {used_literals[c][0]}' for c in unknown),
+        )
+
+        missing_const = sorted(
+            key for key in used_consts if key not in known_consts
+        )
+        self.assertEqual(
+            missing_const, [],
+            '前端引用了 perms.ts 中不存在的常量: '
+            + '; '.join(f'{k} @ {used_consts[k][0]}' for k in missing_const),
+        )
+
+    def test_frontend_perm_constant_covers_backend_registry(self):
+        """前端 PERM 常量表必须覆盖后端全部注册权限点（不多不少）。"""
+        perms_file = self.frontend_root / 'src' / 'permissions' / 'perms.ts'
+        self.assertTrue(perms_file.exists(), f'缺少 {perms_file}')
+        text = perms_file.read_text(encoding='utf-8')
+        declared = set(re.findall(r"'([a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+)'", text))
+        self.assertEqual(
+            declared,
+            set(ALL_PERM_CODES),
+            '前端 PERM 常量与后端 PERMISSIONS 不一致',
+        )
+
+    def test_frontend_has_no_duplicate_permission_registry(self):
+        """前端不得再存在第二套权限码表（历史 permissions/registry.ts 已删）。"""
+        legacy = self.frontend_root / 'src' / 'permissions' / 'registry.ts'
+        self.assertFalse(
+            legacy.exists(),
+            '前端存在第二套权限码表 registry.ts —— 会与后端枚举漂移',
+        )
+
+    def test_frontend_role_names_match_backend_enum(self):
+        """前端角色字符串必须用后端角色真名，不得用 leader/member 别名。"""
+        backend_roles = {r.value for r in Role}
+        forbidden = {'leader', 'member'}
+        offenders = []
+        for path in self.frontend_files:
+            text = path.read_text(encoding='utf-8', errors='replace')
+            for m in re.finditer(r"AdminRole|ROUTE_PERMISSIONS", text):
+                pass
+            # 角色别名的典型用法：'superadmin' | 'leader' | 'member' 联合类型
+            for m in re.finditer(
+                r"'superadmin'\s*\|\s*'leader'\s*\|\s*'member'",
+                text,
+            ):
+                offenders.append(f'{path.name}:{text[:m.start()].count(chr(10)) + 1}')
+        self.assertEqual(
+            offenders, [],
+            '前端仍使用 leader/member 角色别名（后端真名是 '
+            + '/'.join(sorted(backend_roles)) + '）',
         )

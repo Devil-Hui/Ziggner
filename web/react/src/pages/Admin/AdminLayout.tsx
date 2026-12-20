@@ -665,7 +665,7 @@ interface NotificationRow {
 
 export default function AdminLayout() {
   const { t } = useTranslation()
-  const { adminUser, logout } = useAdminAuth()
+  const { adminUser, role, logout } = useAdminAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const isMobile = useIsMobile()
@@ -807,10 +807,14 @@ export default function AdminLayout() {
     })
   }
 
-  const roleLabel = adminUser?.is_superuser
+  const roleLabel = role === 'superadmin'
     ? t('admin.layout.header.superAdmin')
-    : adminUser?.is_group_leader
+    : role === 'ops'
+    ? t('admin.layout.header.ops')
+    : role === 'admin_leader'
     ? t('admin.layout.header.groupLeader')
+    : role === 'admin_member'
+    ? t('admin.layout.header.member')
     : t('admin.layout.header.member')
 
   // 面包屑

@@ -232,6 +232,7 @@ const en = {
       header: {
         collapse: 'Collapse',
         superAdmin: 'Super Admin',
+        ops: 'Ops',
         groupLeader: 'Group Leader',
         member: 'Member',
         logout: 'Logout',

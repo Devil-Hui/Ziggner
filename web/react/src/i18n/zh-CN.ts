@@ -230,6 +230,7 @@ const zhCN = {
       header: {
         collapse: '收起',
         superAdmin: '超级管理员',
+        ops: '运维',
         groupLeader: '组长',
         member: '组员',
         logout: '退出登录',

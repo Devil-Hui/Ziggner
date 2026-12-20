@@ -11,6 +11,7 @@ import HorizontalScroll from '../../components/common/HorizontalScroll'
 import { Icon } from '../../components/admin/common/Icon'
 import { useTranslation } from '../../i18n'
 import { useAdminAuth } from '../../store/AdminAuthContext'
+import { PERM } from '../../permissions/perms'
 import { ChatBubble, SystemBubbleMessage, TypingIndicator } from '../../components/business/ChatBubble'
 import type { ProductSnapshot, CartItem, ProductCardData } from '../../components/business/ChatBubble'
 import { chatAPI, adminChatAPI, type ConversationSummary, type ConversationDetail, type ChatMessage, type ProductSearchResult, mergeWsMessage } from '../../api/chat'
@@ -882,9 +883,10 @@ export default function AdminChatDetail() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { t } = useTranslation()
-  const { adminUser, hasPermission } = useAdminAuth()
-  const isSuperAdmin = hasPermission('chat.assign')
-  const isGroupLeader = hasPermission('chat.assign')
+  const { adminUser, hasPermission, isSuperAdmin } = useAdminAuth()
+  // 强制接管的权限点与后端一致：cs.conversation.takeover
+  // （旧代码两行都写 hasPermission('chat.assign')，且该码后端从未注册 → 恒为 false）
+  const canTakeover = hasPermission(PERM.CS_CONVERSATION_TAKEOVER)
 
   // Conversations list
   const [conversations, setConversations] = useState<ConversationSummary[]>([])
@@ -1347,7 +1349,7 @@ export default function AdminChatDetail() {
   }, [activeConv?.messages, msgFilter])
 
   const isHandledByOther = activeConv?.handled_by != null && activeConv.handled_by !== adminUser?.id
-  const canForceTakeover = (isSuperAdmin || isGroupLeader) && isHandledByOther
+  const canForceTakeover = (isSuperAdmin || canTakeover) && isHandledByOther
   // 占线只读：被他人占用且当前管理员无权强制接手（can_reply 已含超时自动释放判定）
   const isLockedReadOnly = isHandledByOther && !canForceTakeover
   // 以服务端 can_reply 为准：买家/超管/未占用/本人/超时释放 → 可发；否则禁用

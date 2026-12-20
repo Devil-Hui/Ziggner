@@ -280,8 +280,7 @@ const ToggleLabel = styled.span`
 
 export default function AdminGroups() {
   const { t } = useTranslation();
-  const { hasPermission } = useAdminAuth();
-  const isSuperAdmin = hasPermission('rbac.manage');
+  const { isSuperAdmin } = useAdminAuth();
   const groupRepo = useAdminGroupRepository();
   // Group list state
   const [groups, setGroups] = useState<AdminGroupItem[]>([]);
