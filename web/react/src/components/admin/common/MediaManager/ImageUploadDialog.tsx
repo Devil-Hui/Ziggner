@@ -67,7 +67,7 @@ export default function ImageUploadDialog({ open, file, isFirst = true, onClose,
     return () => {
       cancelled = true
     }
-  }, [file])
+  }, [file, applyBestRatio, onSkip, showToast])
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0]

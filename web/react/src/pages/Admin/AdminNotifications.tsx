@@ -136,7 +136,7 @@ export default function AdminNotifications() {
   // Reset page when tab changes
   useEffect(() => {
     setNotifPage('1')
-  }, [activeTab])
+  }, [activeTab, setNotifPage])
 
   // ── Mark single notification as read ──
   const handleMarkRead = async (id: number) => {

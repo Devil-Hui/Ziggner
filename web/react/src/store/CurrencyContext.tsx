@@ -20,6 +20,15 @@ const RATES: Record<CurrencyCode, number> = {
 
 export const CURRENCIES: CurrencyCode[] = ['USD']
 
+const formatMoneyValue = (amountUsd: number, currency: CurrencyCode = 'USD'): string => {
+  const converted = amountUsd * RATES[currency]
+  const digits = 2
+  return `${SYMBOLS[currency]}${converted.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`
+}
+
+/** 全站金额显示的唯一入口；禁止在组件里拼接币种符号或写死 toLocaleString。 */
+export const formatMoney = formatMoneyValue
+
 interface CurrencyContextValue {
   currency: CurrencyCode
   setCurrency: (c: CurrencyCode) => void
@@ -45,16 +54,11 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<CurrencyContextValue>(() => {
     const symbol = SYMBOLS[currency]
-    const rate = RATES[currency]
     return {
       currency,
       setCurrency: setCurrencyState,
       symbol,
-      format: (amountUsd: number) => {
-        const converted = amountUsd * rate
-        const digits = 2
-        return `${symbol}${converted.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`
-      },
+      format: (amountUsd: number) => formatMoneyValue(amountUsd, currency),
     }
   }, [currency])
 

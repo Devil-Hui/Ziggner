@@ -1,0 +1,473 @@
+web/react/src/App.tsx|, errorElement:
+web/react/src/App.tsx|Ziggner
+web/react/src/components/admin/CommandPalette.tsx|Esc
+web/react/src/components/admin/NotificationBell.tsx|('all') const wrapperRef = useRef
+web/react/src/components/admin/ProtectedRoute.tsx|* 2. 作为 wrapper（使用 children）:
+web/react/src/components/admin/ProtectedRoute.tsx|Loading...
+web/react/src/components/admin/ProtectedRoute.tsx|退回其默认可访问的产品列表页 return
+web/react/src/components/admin/TaskCenter.tsx|0 ? Math.round((t.current / t.total) * 100) : 0 return (
+web/react/src/components/admin/TaskCenter.tsx|t.state === 'PROCESSING' || t.state === 'PENDING').length return (
+web/react/src/components/admin/common/Drawer.tsx|&times;
+web/react/src/components/admin/common/FilterBar.tsx|0 && currentStatus !== undefined && onStatusChange && (
+web/react/src/components/admin/common/FormDialog.tsx|&times;
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'alert':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'bell':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'box':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'card':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'cart':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'chevron-left':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'chevron-right':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'chevron-up':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'clock':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'download':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'edit':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'external-link':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'file':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'gift':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'grid':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'image':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'info':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'lock':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'log-out':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'mail':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'menu':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'message-circle':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'more-h':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'refresh':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'save':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'search':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'send':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'settings':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'shield':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'star':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'tag':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'trash':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'trending':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'upload':
+web/react/src/components/admin/common/Icon/Icon.tsx|, 'users':
+web/react/src/components/admin/common/Icon/Icon.tsx|, // 导航 'chevron-down':
+web/react/src/components/admin/common/Icon/Icon.tsx|, // 操作 'plus':
+web/react/src/components/admin/common/Icon/Icon.tsx|, // 状态 'check':
+web/react/src/components/admin/common/ImageCropper/ImageCropper.tsx|(null) const imgRef = useRef
+web/react/src/components/admin/common/ImageCropper/ImageCropper.tsx|= cropRect.x && pos.x
+web/react/src/components/admin/common/ImageCropper/ImageCropper.tsx|= cropRect.y && pos.y
+web/react/src/components/admin/common/MediaManager/ImageUploadDialog.tsx|(isFirst ? 3 / 4 : 1) const fileInputRef = useRef
+web/react/src/components/admin/common/MediaManager/MediaManager.tsx|(INITIAL_QUEUE) // 编辑面板 const [editingMedia, setEditingMedia] = useState
+web/react/src/components/admin/common/MediaManager/MediaManager.tsx|([]) // 编辑模式已保存媒体 const [savedItems, setSavedItems] = useState
+web/react/src/components/admin/common/MediaManager/MediaManager.tsx|([]) // 编辑模式新裁剪、尚未提交上传的暂存项（IndexedDB） const [pendingItems, setPendingItems] = useState
+web/react/src/components/admin/common/MediaManager/MediaManager.tsx|([]) const [queueIndex, setQueueIndex] = useState(0) const [uploadQueue, setUploadQueue] = useState
+web/react/src/components/admin/common/MediaManager/MediaManager.tsx|(null) /** 视频默认置于队列首位（与主流商品详情一致：视频优先展示） */ const sortVideoFirst =
+web/react/src/components/admin/common/MediaManager/MediaManager.tsx|(null) // ── 长按 2s 进入拖动排序 ── const longPressRef = useRef
+web/react/src/components/admin/common/MediaManager/MediaManager.tsx|(null) // 删除 active 媒体前的二次确认 const [pendingDeleteActiveId, setPendingDeleteActiveId] = useState
+web/react/src/components/admin/common/MediaManager/MediaManager.tsx|(null) const [dragIndex, setDragIndex] = useState
+web/react/src/components/admin/common/MediaManager/MediaManager.tsx|(null) const fileInputRef = useRef
+web/react/src/components/admin/common/MediaManager/MediaManager.tsx|(null) const listRef = useRef
+web/react/src/components/admin/common/MediaManager/MediaManager.tsx|(null) const queueFilesRef = useRef
+web/react/src/components/admin/common/MediaManager/MediaManager.tsx|imageCount
+web/react/src/components/admin/common/MediaManager/MediaManager.tsx|item.mediaType === 'image').length if (remain
+web/react/src/components/admin/common/MediaManager/MediaPreviewTabs.tsx|) : videoSrc ? (
+web/react/src/components/admin/common/MediaManager/VideoUploadDialog.tsx|(null) const frameResultRef = useRef
+web/react/src/components/admin/common/MediaManager/VideoUploadDialog.tsx|) : selectedFile ? (
+web/react/src/components/admin/common/Modal.tsx|&times;
+web/react/src/components/admin/common/NotificationFloat.tsx|([]) const ref = useRef
+web/react/src/components/admin/common/Pagination.tsx|2) pages.push('...'); for (let i = left; i
+web/react/src/components/admin/common/Pagination.tsx|current
+web/react/src/components/admin/common/Pagination.tsx|page === '...' ? (
+web/react/src/components/admin/common/Progress.tsx|` display: flex; align-items: center; gap: 8px; ` const Track = styled.div
+web/react/src/components/admin/common/RefreshButton.tsx|void | Promise
+web/react/src/components/admin/common/StepModal.tsx|&times;
+web/react/src/components/admin/common/TemplatePreview/TemplatePreview.tsx|` case 'banner': return `
+web/react/src/components/admin/common/TemplatePreview/TemplatePreview.tsx|` case 'text': return `
+web/react/src/components/admin/common/Toast.tsx|([]) const timers = useRef
+web/react/src/components/admin/common/Toast.tsx|void let seq = 1 const listeners = new Set
+web/react/src/components/admin/common/Upload.tsx|(null) const [dragging, setDragging] = useState(false) const [busy, setBusy] = useState
+web/react/src/components/admin/common/Upload.tsx|(null) const compressToWebP = (file: File): Promise
+web/react/src/components/admin/common/Upload.tsx|0 && st.progress
+web/react/src/components/admin/common/Upload.tsx|0 return (
+web/react/src/components/admin/common/Upload.tsx|0 || uploading) && (
+web/react/src/components/admin/common/Upload.tsx|Promise
+web/react/src/components/admin/design-system/AsyncState.tsx|if (error) return
+web/react/src/components/admin/design-system/BulkActionBar.tsx|(null) if (selectedCount === 0) return null return (
+web/react/src/components/admin/design-system/Dialog.tsx|&times;
+web/react/src/components/admin/design-system/Drawer.tsx|&times;
+web/react/src/components/admin/design-system/Pagination.tsx|2) pages.push('...') for (let i = start; i
+web/react/src/components/admin/design-system/SmartDataTable.tsx|c.hideable !== false) && (
+web/react/src/components/admin/design-system/SmartDataTable.tsx|c.hideable !== false) || selectionEnabled) && (
+web/react/src/components/admin/design-system/SmartDataTable.tsx|c.hideable === false ? null : (
+web/react/src/components/business/AddressForm/AddressForm.tsx|(e: React.ChangeEvent
+web/react/src/components/business/AddressForm/AddressForm.tsx|Cancel
+web/react/src/components/business/AddressForm/AddressForm.tsx|City
+web/react/src/components/business/AddressForm/AddressForm.tsx|Full Name
+web/react/src/components/business/AddressForm/AddressForm.tsx|Phone
+web/react/src/components/business/AddressForm/AddressForm.tsx|Save Address
+web/react/src/components/business/AddressForm/AddressForm.tsx|State
+web/react/src/components/business/AddressForm/AddressForm.tsx|Street Address
+web/react/src/components/business/AddressForm/AddressForm.tsx|ZIP Code
+web/react/src/components/business/CartDropdown/CartDropdown.tsx|navigate('/checkout') return (
+web/react/src/components/business/CartDropdown/CartDropdown.tsx|remove
+web/react/src/components/business/ChatBubble/ChatBubble.tsx|) case 'cart_share': return (
+web/react/src/components/business/ChatBubble/ChatBubble.tsx|) case 'product_card': return (
+web/react/src/components/business/ChatBubble/ChatBubble.tsx|) case 'product_link': return (
+web/react/src/components/business/ChatBubble/ChatBubble.tsx|) case 'text': default: return
+web/react/src/components/business/ChatBubble/ChatBubble.tsx|) case 'video': return fileUrl ? (
+web/react/src/components/business/ChatBubble/ProductCard.tsx|View order
+web/react/src/components/business/ChatBubble/ProductCard.tsx|View product
+web/react/src/components/business/ChatBubble/ProductCard.tsx|const displayImgErr = imageError || imgErr return (
+web/react/src/components/business/PaymentMethodSelector/PaymentMethodSelector.tsx|Credit / Debit Card
+web/react/src/components/business/PaymentMethodSelector/PaymentMethodSelector.tsx|Pay with PayPal
+web/react/src/components/business/PaymentMethodSelector/PaymentMethodSelector.tsx|PayPal
+web/react/src/components/business/PaymentMethodSelector/PaymentMethodSelector.tsx|Stripe
+web/react/src/components/business/ProductCard/ProductCard.tsx|tag.type === 'secondary') return (
+web/react/src/components/business/ProductDetailModal/ProductDetailModal.tsx|(null) const dragDeltaY = useRef(0) const closeTimerRef = useRef
+web/react/src/components/business/ProductDetailModal/ProductDetailModal.tsx|0 && stock
+web/react/src/components/business/ProductDetailModal/ProductDetailModal.tsx|displayPrice && (
+web/react/src/components/business/PromoTags/PromoTags.tsx|t.type === 'secondary') || tags[1] return (
+web/react/src/components/business/TurnstileWidget/TurnstileWidget.tsx|('') const scriptLoadedRef = useRef
+web/react/src/components/business/TurnstileWidget/TurnstileWidget.tsx|(null) const widgetIdRef = useRef
+web/react/src/components/common/AppErrorBoundary/AppErrorBoundary.tsx|Ziggner
+web/react/src/components/common/Breadcrumb/Breadcrumb.tsx|Breadcrumb navigation
+web/react/src/components/common/CustomerServiceFAB.tsx|pathname.startsWith(p)) return (
+web/react/src/components/common/GlobalErrorToast.tsx|([]) const [exitingIds, setExitingIds] = useState
+web/react/src/components/common/Honeypot.tsx|0 const field: ReactNode = (
+web/react/src/components/common/HorizontalScroll.tsx|(null) const [bar, setBar] = useState
+web/react/src/components/common/HorizontalScroll.tsx|(null) const trackRef = useRef
+web/react/src/components/common/HorizontalScroll.tsx|// 内部保持 display:flex 即可 *
+web/react/src/components/common/Input/Input.tsx|void onBlur?: (e: React.FocusEvent
+web/react/src/components/common/Input/Input.tsx|void onFocus?: (e: React.FocusEvent
+web/react/src/components/common/MiniCartToast.tsx|(null) const hideTimer = useRef
+web/react/src/components/layout/Footer/Footer.tsx|(null) const curRef = useRef
+web/react/src/components/layout/Footer/Footer.tsx|English (EN)
+web/react/src/components/layout/Footer/Footer.tsx|navigate(path) return (
+web/react/src/components/layout/Header/Header.tsx|English (EN)
+web/react/src/components/layout/Header/Header.tsx|Français (FR)
+web/react/src/components/layout/Header/Header.tsx|Login
+web/react/src/components/layout/Header/Header.tsx|Logo
+web/react/src/components/layout/Header/Header.tsx|Logout
+web/react/src/components/layout/Header/Header.tsx|Profile
+web/react/src/components/layout/Header/Header.tsx|Register
+web/react/src/components/layout/Header/Header.tsx|Search products...
+web/react/src/components/layout/Header/Header.tsx|Setting
+web/react/src/components/layout/Header/Header.tsx|cart
+web/react/src/components/layout/Navigation/Navigation.tsx|(null) const avatarInputRef = useRef
+web/react/src/components/layout/Navigation/Navigation.tsx|(null) const userRef = useRef
+web/react/src/components/layout/Navigation/Navigation.tsx|Ziggner
+web/react/src/components/layout/Navigation/Navigation.tsx|cart
+web/react/src/pages/About/AboutPage.tsx|About Us
+web/react/src/pages/About/AboutPage.tsx|About Ziggner
+web/react/src/pages/About/AboutPage.tsx|Help &amp; Support
+web/react/src/pages/About/AboutPage.tsx|Privacy Policy
+web/react/src/pages/About/AboutPage.tsx|Terms of Service
+web/react/src/pages/About/AboutPage.tsx|← Back
+web/react/src/pages/About/AboutPage.tsx|↑ Back to Help &amp; Support
+web/react/src/pages/About/AboutPage.tsx|↑ Read Privacy Policy
+web/react/src/pages/About/AboutPage.tsx|↑ Read Terms of Service
+web/react/src/pages/Admin/AdminActivities.tsx|('page', '1'); const pageNum = Number(page) || 1; const [search, setSearch] = useUrlState
+web/react/src/pages/Admin/AdminActivities.tsx|([]); const [categoryOptions, setCategoryOptions] = useState
+web/react/src/pages/Admin/AdminActivities.tsx|([]); const [previewResult, setPreviewResult] = useState
+web/react/src/pages/Admin/AdminActivities.tsx|([]); const skuSearchTimer = useRef
+web/react/src/pages/Admin/AdminActivities.tsx|(null); const [formData, setFormData] = useState
+web/react/src/pages/Admin/AdminActivities.tsx|(null); const [linkedSkus, setLinkedSkus] = useState
+web/react/src/pages/Admin/AdminActivities.tsx|(null); const [page, setPage] = useUrlState
+web/react/src/pages/Admin/AdminActivities.tsx|) : linkedSkus.length === 0 ? (
+web/react/src/pages/Admin/AdminApplications.tsx|('my'); const [applications, setApplications] = useState
+web/react/src/pages/Admin/AdminApplications.tsx|([]); // ── Main state ── const [activeTab, setActiveTab] = useState
+web/react/src/pages/Admin/AdminApplications.tsx|([]); const [brands, setBrands] = useState
+web/react/src/pages/Admin/AdminApplications.tsx|([]); const [groups, setGroups] = useState
+web/react/src/pages/Admin/AdminApplications.tsx|([]); const [staffList, setStaffList] = useState
+web/react/src/pages/Admin/AdminApplications.tsx|(null); const [submittingId, setSubmittingId] = useState
+web/react/src/pages/Admin/AdminApplications.tsx|(null); const [toast, setToast] = useState
+web/react/src/pages/Admin/AdminApplications.tsx|); actions.push(
+web/react/src/pages/Admin/AdminApplications.tsx|); case 'brand_rename': return (
+web/react/src/pages/Admin/AdminApplications.tsx|); case 'coupon': return (
+web/react/src/pages/Admin/AdminApplications.tsx|); case 'leader_change': return (
+web/react/src/pages/Admin/AdminAuditLogs.tsx|('action', '') const [resourceType, setResourceType] = useUrlState
+web/react/src/pages/Admin/AdminAuditLogs.tsx|('page', '1') const pageNum = Math.max(1, Number(page) || 1) const [action, setAction] = useUrlState
+web/react/src/pages/Admin/AdminAuditLogs.tsx|('q', '') const [searchInput, setSearchInput] = useState(q) const [logs, setLogs] = useState
+web/react/src/pages/Admin/AdminAuditLogs.tsx|('range', 'all') const [q, setQ] = useUrlState
+web/react/src/pages/Admin/AdminAuditLogs.tsx|('resource_type', '') const [range, setRange] = useUrlState
+web/react/src/pages/Admin/AdminAuditLogs.tsx|(null) const [selected, setSelected] = useState
+web/react/src/pages/Admin/AdminAuditLogs.tsx|| string | undefined) return text ?
+web/react/src/pages/Admin/AdminBrands.tsx|!searchText || b.name.toLowerCase().includes(searchText.toLowerCase()) ); const columns: SmartColumn
+web/react/src/pages/Admin/AdminBrands.tsx|('q', ''); const [toast, setToast] = useState
+web/react/src/pages/Admin/AdminBrands.tsx|([]); const [loading, setLoading] = useState(true); const [error, setError] = useState
+web/react/src/pages/Admin/AdminBrands.tsx|(null); // Form const [showForm, setShowForm] = useState(false); const [editingId, setEditingId] = useState
+web/react/src/pages/Admin/AdminBrands.tsx|(null); const [searchText, setSearchText] = useUrlState
+web/react/src/pages/Admin/AdminBrands.tsx|record.logo_url ? (
+web/react/src/pages/Admin/AdminCategories.tsx|('id', ''); const [expanded, setExpanded] = useState
+web/react/src/pages/Admin/AdminCategories.tsx|('view'); const [formName, setFormName] = useState(''); const [formParentId, setFormParentId] = useState
+web/react/src/pages/Admin/AdminCategories.tsx|([]); const [loading, setLoading] = useState(true); const [error, setError] = useState
+web/react/src/pages/Admin/AdminCategories.tsx|([]); const [migrateFromId, setMigrateFromId] = useState
+web/react/src/pages/Admin/AdminCategories.tsx|(new Set()); const [toast, setToast] = useState
+web/react/src/pages/Admin/AdminCategories.tsx|(null); // Form state const [mode, setMode] = useState
+web/react/src/pages/Admin/AdminCategories.tsx|(null); // 把选中的类目 id 同步进 query（刷新/分享链接保留当前定位类目） const [selectedId, setSelectedId] = useUrlState
+web/react/src/pages/Admin/AdminCategories.tsx|(null); const [adminGroups, setAdminGroups] = useState
+web/react/src/pages/Admin/AdminCategories.tsx|(null); const [migrateToId, setMigrateToId] = useState
+web/react/src/pages/Admin/AdminCategories.tsx|(null); const [selected, setSelected] = useState
+web/react/src/pages/Admin/AdminCategories.tsx|) : error ? (
+web/react/src/pages/Admin/AdminCategories.tsx|) : mode === 'create' ? (
+web/react/src/pages/Admin/AdminCategories.tsx|) : mode === 'edit' && selected ? (
+web/react/src/pages/Admin/AdminCategories.tsx|) : mode === 'migrate' ? (
+web/react/src/pages/Admin/AdminCategories.tsx|) : tree.length === 0 && mode !== 'create' ? (
+web/react/src/pages/Admin/AdminCategories.tsx|0; const isExpanded = expanded.has(node.id); const isSelected = selected?.id === node.id; return (
+web/react/src/pages/Admin/AdminChatDetail.tsx|([]) const [productSearching, setProductSearching] = useState(false) const productSearchInputRef = useRef
+web/react/src/pages/Admin/AdminChatDetail.tsx|(null) // 左侧会话列表防抖刷新：收到 WS 新消息 / 标记已读后刷新 last_message·unread·updated_at const listRefreshTimer = useRef
+web/react/src/pages/Admin/AdminChatDetail.tsx|(null) const ackedRef = useRef
+web/react/src/pages/Admin/AdminChatDetail.tsx|(null) const pollRef = useRef
+web/react/src/pages/Admin/AdminChatList.tsx|(null) const [loading, setLoading] = useState(true) const [error, setError] = useState
+web/react/src/pages/Admin/AdminChatList.tsx|) : conversations.length === 0 ? (
+web/react/src/pages/Admin/AdminChatList.tsx|) : error ? (
+web/react/src/pages/Admin/AdminCoupons.tsx|('page', '1'); const [total, setTotal] = useState(0); const [toast, setToast] = useState
+web/react/src/pages/Admin/AdminCoupons.tsx|(INITIAL_FORM); const [initialForm, setInitialForm] = useState
+web/react/src/pages/Admin/AdminCoupons.tsx|([]); const [loading, setLoading] = useState(true); const [error, setError] = useState
+web/react/src/pages/Admin/AdminCoupons.tsx|(null); // Form const [showForm, setShowForm] = useState(false); const [editingId, setEditingId] = useState
+web/react/src/pages/Admin/AdminCoupons.tsx|(null); // Promo codes（专属券推广码 / 引流追踪） const [promoTarget, setPromoTarget] = useState
+web/react/src/pages/Admin/AdminCoupons.tsx|(null); // 优惠券审核申请（状态展示 + 提交审核） const [appMap, setAppMap] = useState
+web/react/src/pages/Admin/AdminCoupons.tsx|(null); const [formData, setFormData] = useState
+web/react/src/pages/Admin/AdminCoupons.tsx|(null); const [page, setPage] = useUrlState
+web/react/src/pages/Admin/AdminCoupons.tsx|(null); const [promoDeleteTarget, setPromoDeleteTarget] = useState
+web/react/src/pages/Admin/AdminCoupons.tsx|(null); const [promoForm, setPromoForm] = useState
+web/react/src/pages/Admin/AdminCoupons.tsx|(null); const [promoList, setPromoList] = useState
+web/react/src/pages/Admin/AdminCoupons.tsx|(null); const [qrCode, setQrCode] = useState
+web/react/src/pages/Admin/AdminCoupons.tsx|) : coupons.length === 0 ? (
+web/react/src/pages/Admin/AdminCoupons.tsx|) : promoList.length === 0 ? (
+web/react/src/pages/Admin/AdminCoupons.tsx|active ? 'success' : status === 'expired' ? 'danger' : 'neutral'; /** * 数字输入框：内部保留用户正在编辑的原始字符串。 * 解决 React 受控 `
+web/react/src/pages/Admin/AdminEmailTemplates.tsx|('edit') const [notice, setNotice] = useState
+web/react/src/pages/Admin/AdminEmailTemplates.tsx|([]) const [activeType, setActiveType] = useState
+web/react/src/pages/Admin/AdminEmailTemplates.tsx|(null) const [resetTarget, setResetTarget] = useState
+web/react/src/pages/Admin/AdminEmailTemplates.tsx|(null) const editorRef = useRef
+web/react/src/pages/Admin/AdminEmailTemplates.tsx|Active
+web/react/src/pages/Admin/AdminEmailTemplates.tsx|Loading...
+web/react/src/pages/Admin/AdminEmailTemplates.tsx|exec('insertHTML', '
+web/react/src/pages/Admin/AdminEmailTemplates.tsx|preview
+web/react/src/pages/Admin/AdminGroups.tsx|&times;
+web/react/src/pages/Admin/AdminGroups.tsx|('member'); const [adminGroups, setAdminGroups] = useState
+web/react/src/pages/Admin/AdminGroups.tsx|('q', ''); const [page, setPage] = useUrlState
+web/react/src/pages/Admin/AdminGroups.tsx|([]); const [adminErrors, setAdminErrors] = useState
+web/react/src/pages/Admin/AdminGroups.tsx|([]); const [loading, setLoading] = useState(true); const [error, setError] = useState
+web/react/src/pages/Admin/AdminGroups.tsx|([]); const [membersLoading, setMembersLoading] = useState(false); const [membersError, setMembersError] = useState
+web/react/src/pages/Admin/AdminGroups.tsx|(null); // Delete group confirmation state const [deleteGroupTarget, setDeleteGroupTarget] = useState
+web/react/src/pages/Admin/AdminGroups.tsx|(null); // Member expansion state（以 slug 寻址分组） const [expandedGroupSlug, setExpandedGroupSlug] = useState
+web/react/src/pages/Admin/AdminGroups.tsx|(null); // 搜索/分页同步进 URL（刷新不丢、可分享链接） const [q, setQ] = useUrlState
+web/react/src/pages/Admin/AdminGroups.tsx|(null); const [members, setMembers] = useState
+web/react/src/pages/Admin/AdminGroups.tsx|(null); const [removeMemberGroupSlug, setRemoveMemberGroupSlug] = useState
+web/react/src/pages/Admin/AdminGroups.tsx|(null); const [toast, setToast] = useState
+web/react/src/pages/Admin/AdminGroups.tsx|) : createdAccountNo ? (
+web/react/src/pages/Admin/AdminImport.tsx|([]) const [file, setFile] = useState
+web/react/src/pages/Admin/AdminImport.tsx|([]) const [previewHeaders, setPreviewHeaders] = useState
+web/react/src/pages/Admin/AdminImport.tsx|(null) const [error, setError] = useState
+web/react/src/pages/Admin/AdminImport.tsx|(null) const [result, setResult] = useState
+web/react/src/pages/Admin/AdminImport.tsx|(null) const fileInputRef = useRef
+web/react/src/pages/Admin/AdminImport.tsx|Import
+web/react/src/pages/Admin/AdminImport.tsx|header.trim().replace(/^"|"$/g, '')) const rows: PreviewRow[] = [] for (let i = 1; i
+web/react/src/pages/Admin/AdminLayout.tsx|([]) const [searchOrders, setSearchOrders] = useState
+web/react/src/pages/Admin/AdminLayout.tsx|([]) const [unreadCount, setUnreadCount] = useState(0) const notifInterval = useRef
+web/react/src/pages/Admin/AdminLayout.tsx|([]) const searchRef = useRef
+web/react/src/pages/Admin/AdminLayout.tsx|(null) const searchTimer = useRef
+web/react/src/pages/Admin/AdminLayout.tsx|(undefined) //
+web/react/src/pages/Admin/AdminLayout.tsx|) return (
+web/react/src/pages/Admin/AdminLayout.tsx|= 2 || searchLoading) && (
+web/react/src/pages/Admin/AdminLayout.tsx|Ziggner
+web/react/src/pages/Admin/AdminLayout.tsx|b.to ? ( b.primary ? (
+web/react/src/pages/Admin/AdminLogin.tsx|(null) const turnstileRef = useRef
+web/react/src/pages/Admin/AdminLogin.tsx|Zig
+web/react/src/pages/Admin/AdminLogin.tsx|gner
+web/react/src/pages/Admin/AdminNotifications.tsx|!n.is_read) return (
+web/react/src/pages/Admin/AdminNotifications.tsx|('tab', 'all') // Notifications state const [notifications, setNotifications] = useState
+web/react/src/pages/Admin/AdminNotifications.tsx|([]) const [notifLoading, setNotifLoading] = useState(false) const [notifError, setNotifError] = useState
+web/react/src/pages/Admin/AdminNotifications.tsx|(null) const [notifPage, setNotifPage] = useUrlState
+web/react/src/pages/Admin/AdminNotifications.tsx|return (
+web/react/src/pages/Admin/AdminNotifications.tsx|val ?
+web/react/src/pages/Admin/AdminOrders.tsx|('asQ', '') const [asPage, setAsPage] = useUrlState
+web/react/src/pages/Admin/AdminOrders.tsx|('asStatus', '') const [asType, setAsType] = useUrlState
+web/react/src/pages/Admin/AdminOrders.tsx|('asType', '') const [asSearch, setAsSearch] = useUrlState
+web/react/src/pages/Admin/AdminOrders.tsx|('channel', '') const [search, setSearch] = useUrlState
+web/react/src/pages/Admin/AdminOrders.tsx|('page', '1') const pageNum = Math.max(1, Number(page) || 1) const [asStatus, setAsStatus] = useUrlState
+web/react/src/pages/Admin/AdminOrders.tsx|('payment', '') const [channel, setChannel] = useUrlState
+web/react/src/pages/Admin/AdminOrders.tsx|('q', '') const [page, setPage] = useUrlState
+web/react/src/pages/Admin/AdminOrders.tsx|('status', '') const [paymentStatus, setPaymentStatus] = useUrlState
+web/react/src/pages/Admin/AdminOrders.tsx|('tab', 'orders') const [status, setStatus] = useUrlState
+web/react/src/pages/Admin/AdminOrders.tsx|([]) const [selected, setSelected] = useState
+web/react/src/pages/Admin/AdminOrders.tsx|([]) const [total, setTotal] = useState(0) const [channelStats, setChannelStats] = useState
+web/react/src/pages/Admin/AdminOrders.tsx|(null) /** 订单商品参数预览（点击商品名弹出，不跳转前台） */ const [itemPreview, setItemPreview] = useState
+web/react/src/pages/Admin/AdminOrders.tsx|(null) const [afterSales, setAfterSales] = useState
+web/react/src/pages/Admin/AdminOrders.tsx|(null) const [busyNo, setBusyNo] = useState
+web/react/src/pages/Admin/AdminOrders.tsx|(null) const [cancelTarget, setCancelTarget] = useState
+web/react/src/pages/Admin/AdminOrders.tsx|(null) const [refundTarget, setRefundTarget] = useState
+web/react/src/pages/Admin/AdminOrders.tsx|(null) const [remarkTarget, setRemarkTarget] = useState
+web/react/src/pages/Admin/AdminOrders.tsx|(null) const [trackingTarget, setTrackingTarget] = useState
+web/react/src/pages/Admin/AdminProductAudit.tsx|(); const navigate = useNavigate(); const [spu, setSpu] = useState
+web/react/src/pages/Admin/AdminProductAudit.tsx|(null); const [loading, setLoading] = useState(true); const [error, setError] = useState
+web/react/src/pages/Admin/AdminProductAudit.tsx|(null); const [relatedChats, setRelatedChats] = useState
+web/react/src/pages/Admin/AdminProductAudit.tsx|; if (!spu) return
+web/react/src/pages/Admin/AdminProductAudit.tsx|; if (error) return
+web/react/src/pages/Admin/AdminProductAudit.tsx|; return (
+web/react/src/pages/Admin/AdminProductAudit.tsx|; tags?: Array
+web/react/src/pages/Admin/AdminProductForm.tsx|!s.price || s.price === '' || Number(s.price)
+web/react/src/pages/Admin/AdminProductForm.tsx|('physical') // 实体/虚拟商品 // 右侧栏当前激活区块（scroll-spy） const [activeSection, setActiveSection] = useState
+web/react/src/pages/Admin/AdminProductForm.tsx|([]) // SKU const [skus, setSkus] = useState
+web/react/src/pages/Admin/AdminProductForm.tsx|([]) // ── Dynamic Specs ── const [specs, setSpecs] = useState
+web/react/src/pages/Admin/AdminProductForm.tsx|([]) // 编辑模式：加载时后端返回的原始 SKU id 列表，用于提交时对比删除已被移除的 SKU const [originalSkuIds, setOriginalSkuIds] = useState
+web/react/src/pages/Admin/AdminProductForm.tsx|([]) const [categories, setCategories] = useState
+web/react/src/pages/Admin/AdminProductForm.tsx|([]) const [selectedTags, setSelectedTags] = useState
+web/react/src/pages/Admin/AdminProductForm.tsx|([]) const [tags, setTags] = useState
+web/react/src/pages/Admin/AdminProductForm.tsx|Barcode
+web/react/src/pages/Admin/AdminProductForm.tsx|Discount Price
+web/react/src/pages/Admin/AdminProductForm.tsx|SKU Code
+web/react/src/pages/Admin/AdminProductForm.tsx|Stock
+web/react/src/pages/Admin/AdminProductForm.tsx|setBrands(res as Array
+web/react/src/pages/Admin/AdminProducts.tsx|('q', '') const [page, setPage] = useUrlState
+web/react/src/pages/Admin/AdminProducts.tsx|('status', '') const [search, setSearch] = useUrlState
+web/react/src/pages/Admin/AdminProducts.tsx|('view', 'card') const [status, setStatus] = useUrlState
+web/react/src/pages/Admin/AdminProducts.tsx|([]) const [loading, setLoading] = useState(true) const [shelfingIds, setShelfingIds] = useState
+web/react/src/pages/Admin/AdminProducts.tsx|([]) const [total, setTotal] = useState(0) const [selected, setSelected] = useState
+web/react/src/pages/Admin/AdminProducts.tsx|) /* 列表视图列定义 */ const columns: SmartColumn
+web/react/src/pages/Admin/AdminProducts.tsx|) : items.length === 0 ? (
+web/react/src/pages/Admin/AdminProducts.tsx|setSearchInput(search), [search]) const [items, setItems] = useState
+web/react/src/pages/Admin/AdminPromoCodes.tsx|([]) const [loading, setLoading] = useState(true) const [error, setError] = useState
+web/react/src/pages/Admin/AdminPromoCodes.tsx|(null) const [busyId, setBusyId] = useState
+web/react/src/pages/Admin/AdminPromoCodes.tsx|(null) const [deleteTarget, setDeleteTarget] = useState
+web/react/src/pages/Admin/AdminPromoCodes.tsx|) : list.length === 0 ? (
+web/react/src/pages/Admin/AdminPromoCodes.tsx|) : loading ? (
+web/react/src/pages/Admin/AdminRbac.tsx|('') const [draft, setDraft] = useState
+web/react/src/pages/Admin/AdminRbac.tsx|('matrix') // Matrix state const [matrix, setMatrix] = useState
+web/react/src/pages/Admin/AdminRbac.tsx|('page', '1') const [search, setSearch] = useUrlState
+web/react/src/pages/Admin/AdminRbac.tsx|([]) const [savingUser, setSavingUser] = useState(false) const [toast, setToast] = useState
+web/react/src/pages/Admin/AdminRbac.tsx|([]) const [total, setTotal] = useState(0) // 分页/搜索同步进 URL（刷新不丢、可分享链接） const [page, setPage] = useUrlState
+web/react/src/pages/Admin/AdminRbac.tsx|(null) /** 可选：初始管理组绑定（建号+授权一步到位） */ const [adminGroups, setAdminGroups] = useState
+web/react/src/pages/Admin/AdminRbac.tsx|(null) // Role edit modal const [editingUser, setEditingUser] = useState
+web/react/src/pages/Admin/AdminRbac.tsx|(null) const [editRoles, setEditRoles] = useState
+web/react/src/pages/Admin/AdminRbac.tsx|(null) const [saving, setSaving] = useState(false) // Users state const [users, setUsers] = useState
+web/react/src/pages/Admin/AdminRbac.tsx|(null) const [selectedRole, setSelectedRole] = useState
+web/react/src/pages/Admin/AdminRbac.tsx|) : matrixError ? (
+web/react/src/pages/Admin/AdminRbac.tsx|Loading…
+web/react/src/pages/Admin/AdminRbac.tsx|r === 'superadmin' ? null :
+web/react/src/pages/Admin/AdminRbac.tsx|r.value !== 'superadmin') const userColumns: SmartColumn
+web/react/src/pages/Admin/AdminRecycleBin.tsx|([]) const [loading, setLoading] = useState(true) const [error, setError] = useState
+web/react/src/pages/Admin/AdminRecycleBin.tsx|(null) // Confirm dialog state const [confirmDialog, setConfirmDialog] = useState
+web/react/src/pages/Admin/AdminRecycleBin.tsx|(null) // Double confirm state for permanent delete const [doubleConfirmId, setDoubleConfirmId] = useState
+web/react/src/pages/Admin/AdminRecycleBin.tsx|(null) // Toast state const [toast, setToast] = useState
+web/react/src/pages/Admin/AdminTags.tsx|!searchText || t.name.toLowerCase().includes(searchText.toLowerCase()) ); const columns: SmartColumn
+web/react/src/pages/Admin/AdminTags.tsx|('q', ''); const [toast, setToast] = useState
+web/react/src/pages/Admin/AdminTags.tsx|([]); const [loading, setLoading] = useState(true); const [error, setError] = useState
+web/react/src/pages/Admin/AdminTags.tsx|(null); // Form const [showForm, setShowForm] = useState(false); const [editingId, setEditingId] = useState
+web/react/src/pages/Admin/AdminTags.tsx|(null); const [searchText, setSearchText] = useUrlState
+web/react/src/pages/Admin/AdminTasks.tsx|([]) const [loading, setLoading] = useState(true) const [error, setError] = useState
+web/react/src/pages/Admin/AdminTasks.tsx|(null) const pollingRef = useRef
+web/react/src/pages/Auth/AuthPage.tsx|Ziggner
+web/react/src/pages/Auth/AuthPage.tsx|Ziggner / AI Creator Incubator
+web/react/src/pages/Auth/LoginForm.tsx|(null) const turnstileRef = useRef
+web/react/src/pages/Auth/LoginForm.tsx|facebook
+web/react/src/pages/Auth/LoginForm.tsx|google
+web/react/src/pages/Auth/RegisterForm.tsx|(null) const turnstileRef = useRef
+web/react/src/pages/Cart/Cart.tsx|cart
+web/react/src/pages/Category/Category.tsx|([]) const [favBusyId, setFavBusyId] = useState
+web/react/src/pages/Category/Category.tsx|cart
+web/react/src/pages/Category/Category.tsx|favorite
+web/react/src/pages/Chat/Chat.tsx|('all') // Typing const [isTyping, setIsTyping] = useState(false) // Refs const fileInputRef = useRef
+web/react/src/pages/Chat/Chat.tsx|([]) // Message scroll const messagesEndRef = useRef
+web/react/src/pages/Chat/Chat.tsx|([]) const [activeId, setActiveId] = useState
+web/react/src/pages/Chat/Chat.tsx|(null) const [activeConv, setActiveConv] = useState
+web/react/src/pages/Chat/Chat.tsx|(null) const [wsStatus, setWsStatus] = useState
+web/react/src/pages/Chat/Chat.tsx|= MAX_CONSECUTIVE_USER_MSGS && (
+web/react/src/pages/Checkout/Checkout.tsx|(null) const [coupons, setCoupons] = useState
+web/react/src/pages/Checkout/Checkout.tsx|) : coupons.length === 0 ? (
+web/react/src/pages/Checkout/Checkout.tsx|City
+web/react/src/pages/Checkout/Checkout.tsx|John Doe
+web/react/src/pages/Checkout/Checkout.tsx|Loading…
+web/react/src/pages/Checkout/Checkout.tsx|No coupons available
+web/react/src/pages/Checkout/Checkout.tsx|PCI DSS Compliant
+web/react/src/pages/Checkout/Checkout.tsx|Retry
+web/react/src/pages/Checkout/Checkout.tsx|SSL Encrypted
+web/react/src/pages/Checkout/Checkout.tsx|Secure Checkout
+web/react/src/pages/Checkout/Checkout.tsx|State / Province
+web/react/src/pages/Checkout/Checkout.tsx|Street address, apartment, suite, etc.
+web/react/src/pages/Checkout/Checkout.tsx|Your cart is empty
+web/react/src/pages/Favorites/Favorites.tsx|) : favorites.length === 0 ? (
+web/react/src/pages/Home/components/Closing.tsx|Book a walkthrough
+web/react/src/pages/Home/components/Closing.tsx|Cancel in one click
+web/react/src/pages/Home/components/Closing.tsx|Deserves a Business
+web/react/src/pages/Home/components/Closing.tsx|No camera. No experience. No excuses.
+web/react/src/pages/Home/components/Closing.tsx|No card required
+web/react/src/pages/Home/components/Closing.tsx|Start Building Free
+web/react/src/pages/Home/components/Closing.tsx|Your Content
+web/react/src/pages/Home/components/EditorialNav.tsx|Log in
+web/react/src/pages/Home/components/EditorialNav.tsx|Shop now
+web/react/src/pages/Home/components/EditorialNav.tsx|Ziggner
+web/react/src/pages/Home/components/Hero.tsx|AI Creator Incubator
+web/react/src/pages/Home/components/Hero.tsx|Build a
+web/react/src/pages/Home/components/Hero.tsx|Career Without
+web/react/src/pages/Home/components/Hero.tsx|Creator
+web/react/src/pages/Home/components/Hero.tsx|Global community across 40+ countries
+web/react/src/pages/Home/components/Hero.tsx|See How It Works
+web/react/src/pages/Home/components/Hero.tsx|Showing Your Face
+web/react/src/pages/Home/components/Hero.tsx|Start Building Free
+web/react/src/pages/Home/components/Hero.tsx|TikTok
+web/react/src/pages/Home/components/Journey.tsx|From zero to a thriving store in 30 days
+web/react/src/pages/Home/components/Optimizer.tsx|Turn raw clips into retention-optimised videos
+web/react/src/pages/Home/components/Paths.tsx|Find My Path
+web/react/src/pages/Home/components/Paths.tsx|Level up your e-commerce with AI
+web/react/src/pages/Home/components/ui/PhoneScreen.tsx|0:08 avg
+web/react/src/pages/Home/components/ui/PhoneScreen.tsx|0:41 avg
+web/react/src/pages/Home/components/ui/PhoneScreen.tsx|1.2K views
+web/react/src/pages/Home/components/ui/PhoneScreen.tsx|84K views
+web/react/src/pages/Home/components/ui/PhoneScreen.tsx|AI optimized
+web/react/src/pages/Home/components/ui/PhoneScreen.tsx|B-roll
+web/react/src/pages/Home/components/ui/PhoneScreen.tsx|Followers · +312%
+web/react/src/pages/Home/components/ui/PhoneScreen.tsx|Growth
+web/react/src/pages/Home/components/ui/PhoneScreen.tsx|Hook 0-3s
+web/react/src/pages/Home/components/ui/PhoneScreen.tsx|Publish today&rsquo;s clip
+web/react/src/pages/Home/components/ui/PhoneScreen.tsx|Raw clip
+web/react/src/pages/Home/components/ui/PhoneScreen.tsx|Retention
+web/react/src/pages/Home/components/ui/PhoneScreen.tsx|Retention 24%
+web/react/src/pages/Home/components/ui/PhoneScreen.tsx|Retention 71%
+web/react/src/pages/Home/components/ui/PhoneScreen.tsx|Revenue
+web/react/src/pages/Home/components/ui/PhoneScreen.tsx|Stop scrolling — this takes 6 seconds
+web/react/src/pages/Home/components/ui/PhoneScreen.tsx|Views
+web/react/src/pages/Notifications/Notifications.tsx|!n.is_read).length return (
+web/react/src/pages/Notifications/Notifications.tsx|) : notifications.length === 0 ? (
+web/react/src/pages/Notifications/Notifications.tsx|0 && notifications.length
+web/react/src/pages/OrderDetail/OrderDetail.tsx|(null); const [refunds, setRefunds] = useState
+web/react/src/pages/OrderDetail/OrderDetail.tsx|; if (!order) return
+web/react/src/pages/OrderDetail/OrderDetail.tsx|; if (error) return
+web/react/src/pages/PaymentReturn/PaymentReturn.tsx|('loading') const [orderNo, setOrderNo] = useState
+web/react/src/pages/PaymentReturn/PaymentReturn.tsx|Back to Cart
+web/react/src/pages/PaymentReturn/PaymentReturn.tsx|Continue Shopping
+web/react/src/pages/PaymentReturn/PaymentReturn.tsx|Payment Failed
+web/react/src/pages/PaymentReturn/PaymentReturn.tsx|Payment Successful!
+web/react/src/pages/PaymentReturn/PaymentReturn.tsx|Please wait while we confirm your payment.
+web/react/src/pages/PaymentReturn/PaymentReturn.tsx|Verifying Payment...
+web/react/src/pages/PaymentReturn/PaymentReturn.tsx|View My Orders
+web/react/src/pages/PaymentReturn/PaymentReturn.tsx|Your payment has been processed successfully.
+web/react/src/pages/ProductDetail/ProductDetail.tsx|(null) const [loading, setLoading] = useState(true) const [selectedSpecs, setSelectedSpecs] = useState
+web/react/src/pages/ProductDetail/ProductDetail.tsx|(null) const [reviewableItems, setReviewableItems] = useState
+web/react/src/pages/Profile/Profile.tsx|([]) const [afterSalesLoading, setAfterSalesLoading] = useState(false) const [reviews, setReviews] = useState
+web/react/src/pages/Profile/Profile.tsx|([]) const [ordersLoading, setOrdersLoading] = useState(false) const [afterSales, setAfterSales] = useState
+web/react/src/pages/Profile/Profile.tsx|) : addresses.length === 0 ? (
+web/react/src/pages/Profile/Profile.tsx|) : afterSales.length === 0 ? (
+web/react/src/pages/Profile/Profile.tsx|) : orders.length === 0 ? (
+web/react/src/pages/Profile/Profile.tsx|) : reviews.length === 0 ? (
+web/react/src/pages/Profile/components/CouponsPanel.tsx|('available') // 我的优惠券 const [myCoupons, setMyCoupons] = useState
+web/react/src/pages/Profile/components/CouponsPanel.tsx|('coupon') const [status, setStatus] = useState
+web/react/src/pages/Profile/components/CouponsPanel.tsx|([]) const [centerLoading, setCenterLoading] = useState(false) const [claiming, setClaiming] = useState
+web/react/src/pages/Profile/components/CouponsPanel.tsx|([]) const [myLoading, setMyLoading] = useState(false) // 领券中心 const [centerCoupons, setCenterCoupons] = useState
+web/react/src/pages/Profile/components/CouponsPanel.tsx|) : centerCoupons.length === 0 ? (
+web/react/src/pages/Profile/components/CouponsPanel.tsx|) : filteredMy.length === 0 ? (
+web/react/src/pages/Profile/components/CouponsPanel.tsx|uc.status === status) return (
+web/react/src/pages/Profile/components/SupportPanel.tsx|('disconnected') const reconnectRef = useRef(0) const timerRef = useRef
+web/react/src/pages/Profile/components/SupportPanel.tsx|([]) const [activeId, setActiveId] = useState
+web/react/src/pages/Profile/components/SupportPanel.tsx|(null) const [activeConv, setActiveConv] = useState
+web/react/src/pages/Profile/components/SupportPanel.tsx|(null) const [wsStatus, setWsStatus] = useState
+web/react/src/pages/Profile/components/SupportPanel.tsx|) : conversations.length === 0 ? (
+web/react/src/pages/TrackOrder/TrackOrder.tsx|0 ? ( (order.tracking_history as Record
+web/react/src/router/index.tsx|Loading...
+web/react/src/store/AdminAuthContext.tsx|([]) const fetchUser = useCallback(async (attempt = 0): Promise
+web/react/src/store/AdminAuthContext.tsx|(null) const [isLoading, setIsLoading] = useState(true) const [permissionCodes, setPermissionCodes] = useState
+web/react/src/store/AdminAuthContext.tsx|Promise
+web/react/src/store/AdminAuthContext.tsx|u.username === adminUser.username) if (!me || !me.roles?.length) return const codes = new Set
+web/react/src/store/CartContext.tsx|([]) const [isLoading, setIsLoading] = useState(true) const addInProgress = useRef
+web/react/src/store/CartContext.tsx|Promise
+web/react/src/store/CartContext.tsx|sum + item.quantity, 0) return (
+web/react/src/store/UserContext.tsx|).avatar as string || '', nickname: (profile as Record
+web/react/src/store/UserContext.tsx|).date_joined as string || '', avatar: (profile as Record
+web/react/src/store/UserContext.tsx|).gender as string || '', registerTime: (profile as Record
+web/react/src/store/UserContext.tsx|Promise

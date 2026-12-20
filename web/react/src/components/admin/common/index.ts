@@ -6,7 +6,6 @@ export { default as Pagination } from './Pagination';
 export { default as LoadingSkeleton } from './LoadingSkeleton';
 export { default as ErrorRetry } from './ErrorRetry';
 export { default as FilterBar } from './FilterBar';
-export { default as StatusBadge } from './StatusBadge';
 export { default as FormDialog } from './FormDialog';
 export * from './ui';
 export { default as HorizontalScroll } from '../../common/HorizontalScroll';

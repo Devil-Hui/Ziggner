@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import styled from 'styled-components'
 import { useTranslation } from '../../i18n'
 import { adminAPI, type EmailTemplateItem } from '../../api/admin'
@@ -295,21 +295,7 @@ const AdminEmailTemplates: React.FC = () => {
   const [resetTarget, setResetTarget] = useState<string | null>(null)
   const editorRef = useRef<HTMLDivElement>(null)
 
-  const load = () => {
-    setLoading(true)
-    adminAPI.getEmailTemplates()
-      .then((res: any) => {
-        const list: EmailTemplateItem[] = res.data || []
-        setTemplates(list)
-        if (list.length && !activeType) selectTemplate(list[0].template_type)
-        setLoading(false)
-      })
-      .catch(() => { setLoading(false); setNotice({ msg: 'Failed to load email templates', ok: false }) })
-  }
-
-  useEffect(() => { load();   }, [])
-
-  const selectTemplate = (type: string) => {
+  const selectTemplate = useCallback((type: string) => {
     const tpl = templates.find(x => x.template_type === type)
     if (!tpl) return
     setActiveType(type)
@@ -318,11 +304,32 @@ const AdminEmailTemplates: React.FC = () => {
     setTextBody(tpl.text_body)
     setIsActive(tpl.is_active)
     setView('edit')
-    // 等待渲染后写入画布
     requestAnimationFrame(() => {
       if (editorRef.current) editorRef.current.innerHTML = tpl.html_body || ''
     })
-  }
+  }, [templates])
+
+  const load = useCallback(() => {
+    setLoading(true)
+    adminAPI.getEmailTemplates()
+      .then((res: any) => {
+        const list: EmailTemplateItem[] = res.data || []
+        setTemplates(list)
+        const first = list[0]
+        if (first && !activeType) {
+          setActiveType(first.template_type)
+          setSubject(first.subject)
+          setHtmlBody(first.html_body)
+          setTextBody(first.text_body)
+          setIsActive(first.is_active)
+          setView('edit')
+        }
+        setLoading(false)
+      })
+      .catch(() => { setLoading(false); setNotice({ msg: 'Failed to load email templates', ok: false }) })
+  }, [activeType])
+
+  useEffect(() => { load() }, [load])
 
   const syncFromCanvas = () => {
     if (editorRef.current) setHtmlBody(editorRef.current.innerHTML)
