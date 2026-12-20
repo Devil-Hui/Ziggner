@@ -188,7 +188,6 @@ class PaymentService:
         if not gateway_payment_id or not event_id:
             raise ValueError('INVALID_PAYLOAD')
 
-        late_refund_id = None
         with db_transaction.atomic():
             if PaymentEvent.objects.filter(gateway=gateway, event_id=event_id).exists():
                 return {'status': 'duplicate', 'gateway_payment_id': gateway_payment_id}
@@ -243,55 +242,71 @@ class PaymentService:
                 )
                 return {'status': 'duplicate', 'gateway_payment_id': gateway_payment_id}
 
-            # 6. 更新状态
+            # 6. 更新状态（gateway_data 先落库，结算函数会重新加锁读取最新行）
             payment.gateway_data = {**payment.gateway_data, 'webhook': payload}
+            payment.save(update_fields=['gateway_data'])
 
             if event_type == 'payment_completed':
-                payment.status = PaymentStatus.SUCCESS
-                payment.save()
-                if payment.order.status == OrderStatus.CANCELLED:
-                    payment.order.payment_status = OrderPaymentStatus.REFUNDING
-                    payment.order.save(update_fields=['payment_status'])
-                    late_refund, _created = RefundLog.objects.get_or_create(
-                        payment=payment,
-                        idempotency_key=f'late-payment:{payment.payment_no}',
-                        defaults={
-                            'amount': payment.amount,
-                            'reason': 'Automatic refund for payment received after order cancellation',
-                            'status': RefundStatus.PENDING,
-                        },
-                    )
-                    late_refund_id = late_refund.pk
-                else:
-                    payment.order.pay(
-                        payment_method=payment.method,
-                        payment_no=payment.payment_no,
-                    )
+                PaymentService._settle_received_payment(payment)
             elif event_type == 'payment_failed':
                 payment.status = PaymentStatus.FAILED
-                payment.save()
+                payment.save(update_fields=['status'])
             elif event_type == 'payment_cancelled':
                 payment.status = PaymentStatus.CANCELLED
-                payment.save()
+                payment.save(update_fields=['status'])
             elif event_type == 'refund_completed':
                 payment.status = PaymentStatus.REFUNDED
-                payment.save()
-            else:
-                payment.save(update_fields=['gateway_data'])
+                payment.save(update_fields=['status'])
 
+        payment.refresh_from_db()
         logger.info(f'[{gateway}] Webhook: {gateway_payment_id} → {payment.status}')
-        if late_refund_id is not None:
+        return {'status': payment.status, 'payment_no': payment.payment_no}
+
+    # ==================== 收款结算（单一所有者） ====================
+
+    @staticmethod
+    def _settle_received_payment(payment: PaymentLog) -> int | None:
+        """网关确认收款后的唯一状态转移入口。
+
+        不变量：订单处于 CANCELLED 时，订单绝不进入 PAID，支付流水绝不落到 SUCCESS。
+        迟到款项直接转为自动退款，订单支付状态落在 REFUNDED（终态）。
+        返回需要异步处理的退款记录 id（无则 None）。
+        """
+        with db_transaction.atomic():
+            locked = PaymentLog.objects.select_for_update().select_related('order').get(pk=payment.pk)
+            if locked.order.status == OrderStatus.CANCELLED:
+                locked.status = PaymentStatus.REFUNDED
+                locked.save(update_fields=['status'])
+                locked.order.payment_status = OrderPaymentStatus.REFUNDED
+                locked.order.save(update_fields=['payment_status'])
+                late_refund, _created = RefundLog.objects.get_or_create(
+                    payment=locked,
+                    idempotency_key=f'late-payment:{locked.payment_no}',
+                    defaults={
+                        'amount': locked.amount,
+                        'reason': 'Automatic refund for payment received after order cancellation',
+                        'status': RefundStatus.PENDING,
+                    },
+                )
+                refund_pk = late_refund.pk
+            else:
+                locked.status = PaymentStatus.SUCCESS
+                locked.save(update_fields=['status'])
+                locked.order.pay(
+                    payment_method=locked.method,
+                    payment_no=locked.payment_no,
+                )
+                refund_pk = None
+
+        if refund_pk is not None:
             try:
-                late_refund = PaymentService._process_reserved_refund(late_refund_id)
-            except ValueError as exc:
+                PaymentService._process_reserved_refund(refund_pk)
+            except Exception as exc:
                 logger.error(
                     'Automatic late-payment refund failed: refund_id=%s error=%s',
-                    late_refund_id,
-                    exc,
+                    refund_pk, exc,
                 )
-                late_refund = RefundLog.objects.get(pk=late_refund_id)
-            return PaymentService._refund_result(late_refund)
-        return {'status': payment.status, 'payment_no': payment.payment_no}
+        return refund_pk
 
     # ==================== 状态查询 ====================
 
@@ -785,12 +800,7 @@ class PaymentService:
                         f'payment_no={payment.payment_no}'
                     )
                     return
-            payment.status = PaymentStatus.SUCCESS
-            payment.save()
-            payment.order.pay(
-                payment_method=payment.method,
-                payment_no=payment.payment_no,
-            )
+            PaymentService._settle_received_payment(payment)
         elif result.get('status') in ('cancelled', 'failed'):
             payment.status = PaymentStatus.FAILED
             payment.save()
