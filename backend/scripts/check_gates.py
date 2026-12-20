@@ -68,12 +68,31 @@ def check_coverage_gate() -> bool:
         return result.returncode != 0
 
 
+def check_exception_debt_gate() -> bool:
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        backend = root / 'backend'
+        (backend / 'scripts').mkdir(parents=True)
+        (backend / 'utils').mkdir(parents=True)
+        (backend / 'utils' / 'probe.py').write_text(
+            'def probe():\n    try:\n        pass\n    except Exception:\n        pass\n',
+            encoding='utf-8',
+        )
+        (backend / 'scripts' / 'exception_debt.json').write_text('{"version": 1, "items": []}', encoding='utf-8')
+        guard = load('check_exception_swallows')
+        guard.REPO = root
+        guard.BACKEND = backend
+        guard.BASELINE = backend / 'scripts' / 'exception_debt.json'
+        return guard.main() != 0
+
+
 def main() -> int:
     checks = {
         'i18n unresolved fails': check_i18n_gate,
         'hardcoded UI text fails': check_hardcoded_text_gate,
         'eslint violation fails': check_eslint_gate,
         'coverage threshold fails': check_coverage_gate,
+        'exception debt gate fails': check_exception_debt_gate,
     }
     failures: list[str] = []
     for name, check in checks.items():
