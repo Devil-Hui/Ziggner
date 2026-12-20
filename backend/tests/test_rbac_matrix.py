@@ -329,6 +329,96 @@ class RbacUserListRobustnessTests(TestCase):
         )
 
 
+class DataScopeSingleSourceTests(TestCase):
+    """数据范围（Scope）只有一个判定口径。
+
+    根因：商品域各视图自己写 `has_role(user, SUPERADMIN)`，订单域走
+    `get_user_scope`（含 ops → all）。两套口径 → ops（全局只读审计）
+    在商品域被当成组员（实测：ops 读商品列表走组过滤，审计日志 200 但列表空）。
+    """
+
+    def setUp(self):
+        from apps.goods.models import AdminGroup, Brand, Category, SPU
+        self.brand, _ = Brand.objects.get_or_create(name='rbac-scope-brand')
+        self.group, _ = AdminGroup.objects.get_or_create(
+            slug='rbac-scope-group', defaults={'name': 'rbac-scope-group'},
+        )
+        self.cat, _ = Category.objects.get_or_create(
+            name='rbac-scope-cat', defaults={'level': 1, 'is_active': True},
+        )
+        self.spu = SPU.objects.create(
+            name='rbac-scope-spu', category=self.cat, brand=self.brand,
+            status='draft', submitted_by=None,
+        )
+        self.ops = User.objects.create_user(
+            username='rbac_scope_ops', password='Str0ng!pass123',
+            is_active=True, is_staff=True,
+        )
+        UserRole.objects.create(user=self.ops, role=Role.OPS.value)
+
+    def test_ops_has_global_scope(self):
+        """ops 的 scope 必须是 all（不是 group）。"""
+        from apps.rbac.scopes import get_user_scope
+        self.assertEqual(get_user_scope(self.ops).scope, 'all')
+
+    def test_unauthenticated_scope_is_fail_closed(self):
+        """未认证用户不得拿到 scope='all'（fail-closed）。"""
+        from apps.rbac.scopes import get_user_scope
+        from django.contrib.auth.models import AnonymousUser
+        scope = get_user_scope(AnonymousUser())
+        self.assertNotEqual(scope.scope, 'all')
+        self.assertFalse(scope.is_all)
+
+    def test_ops_sees_all_spus_in_goods_domain(self):
+        """ops 读商品管理列表 → 能看到不属于任何管理组的 SPU（与订单域一致）。"""
+        client = APIClient()
+        client.force_authenticate(user=self.ops)
+        res = client.get('/api/v1/goods/spu/admin')
+        self.assertEqual(res.status_code, 200)
+        self.assertGreaterEqual(res.json()['total'], 1)
+
+    def test_group_member_still_scoped_to_own_group(self):
+        """组员仍只能看到本组类目下的 SPU（范围未被放宽）。"""
+        from apps.goods.models import AdminGroup, AdminGroupMember, Category, SPU
+        member = User.objects.create_user(
+            username='rbac_scope_member', password='Str0ng!pass123',
+            is_active=True, is_staff=True,
+        )
+        UserRole.objects.create(user=member, role=Role.ADMIN_MEMBER.value)
+        AdminGroupMember.objects.create(
+            group=self.group, user=member,
+            role=AdminGroupMember.Role.MEMBER,
+            status=AdminGroupMember.Status.ACTIVE,
+        )
+        # 把 SPU 归到别的组下的类目 → 组员看不到
+        other_group, _ = AdminGroup.objects.get_or_create(
+            slug='rbac-scope-other', defaults={'name': 'rbac-scope-other'},
+        )
+        other_cat = Category.objects.create(
+            name='rbac-scope-other-cat', level=1, is_active=True,
+            admin_group=other_group,
+        )
+        SPU.objects.create(
+            name='rabc-scope-other-spu', category=other_cat, brand=self.brand,
+            status='draft', submitted_by=None,
+        )
+        client = APIClient()
+        client.force_authenticate(user=member)
+        res = client.get('/api/v1/goods/spu/admin')
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json()['total'], 0)
+
+    def test_ops_cannot_approve_categories(self):
+        """ops 是只读审计角色：不得审批分类（审批仅超管）。"""
+        client = APIClient()
+        client.force_authenticate(user=self.ops)
+        res = client.post(
+            f'/api/v1/goods/category/{self.cat.id}/audit',
+            {'action': 'approve'}, format='json',
+        )
+        self.assertEqual(res.status_code, 403)
+
+
 class CreateAdminRoleOwnershipTests(TestCase):
     """创建管理员端点：派生角色只能通过管理组成员身份开通。"""
 

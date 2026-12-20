@@ -15,8 +15,8 @@ from utils.api_base_view import BaseApiView
 from utils.response_codes import Messages
 from utils.api_base_pagination import safe_int
 from ..models import SPU, SPUStatus, Brand, Category, SKU, ProductMedia
+from apps.rbac.scopes import is_global_scope
 from apps.rbac.permissions import HasPerm, IsSuperAdmin
-from apps.rbac.services import has_role
 from apps.rbac.constants import Role
 from ..admin_permissions import can_audit_spu, can_operate_spu, get_group_managed_category_ids
 from ..services import SPUStatusCache, GoodsCacheService
@@ -46,8 +46,8 @@ class SPUAdminListView(BaseApiView):
             'submitted_by__username', 'reviewed_by__username',
         )
 
-        # 非超管用户只能看到自己组的 SPU
-        if not has_role(request.user, Role.SUPERADMIN.value):
+        # 数据范围判定走统一口径（superadmin / ops 全局；其余按管理组类目）
+        if not is_global_scope(request.user):
             managed_category_ids = get_group_managed_category_ids(request.user)
             if managed_category_ids:
                 queryset = queryset.filter(category_id__in=managed_category_ids)
@@ -238,9 +238,9 @@ class SPUAdminCreateView(BaseApiView):
         except Category.DoesNotExist:
             return Response({'detail': Messages.SPU_NOT_FOUND}, status=status.HTTP_404_NOT_FOUND)
 
-        # 组隔离：非超管只能在本组管理的类目下创建（与编辑/审核/上架一致）。
+        # 组隔离：全局范围角色之外，只能在本组管理的类目下创建（与编辑/审核/上架一致）。
         # 此前缺此校验 → 组员/组长可跨组创建商品，后续管理却 403（能建不能管的孤儿商品）。
-        if not has_role(request.user, Role.SUPERADMIN.value):
+        if not is_global_scope(request.user):
             managed_ids = get_group_managed_category_ids(request.user)
             if category_id not in managed_ids:
                 return Response({'detail': Messages.ADMIN_SPU_NOT_IN_GROUP},
@@ -381,7 +381,7 @@ class SPUAdminDetailView(BaseApiView):
         except SPU.DoesNotExist:
             return Response({'detail': Messages.SPU_NOT_FOUND}, status=status.HTTP_404_NOT_FOUND)
 
-        if not has_role(request.user, Role.SUPERADMIN.value):
+        if not is_global_scope(request.user):
             managed_ids = get_group_managed_category_ids(request.user)
             if spu.category_id not in managed_ids:
                 return Response({'detail': Messages.SPU_NOT_FOUND}, status=status.HTTP_404_NOT_FOUND)

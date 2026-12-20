@@ -3,8 +3,8 @@ from rest_framework.response import Response
 from drf_spectacular.utils import extend_schema, OpenApiResponse, OpenApiTypes
 from utils.api_base_view import BaseApiView
 from ..models import SPU
+from apps.rbac.scopes import is_global_scope
 from apps.rbac.permissions import HasPerm
-from apps.rbac.services import has_role
 from apps.rbac.constants import Role
 from ..admin_permissions import get_user_admin_groups
 
@@ -15,8 +15,8 @@ class RecycleListView(BaseApiView):
     @extend_schema(responses={200: OpenApiResponse(description='List or retrieve')})
     def get(self, request):
         qs = SPU.objects.filter(deleted_at__isnull=False).select_related('brand', 'category')
-        # 非超管只能查看自己管理组内的已删除 SPU
-        if not has_role(request.user, Role.SUPERADMIN.value):
+        # 全局范围角色之外只能查看自己管理组内的已删除 SPU
+        if not is_global_scope(request.user):
             groups = get_user_admin_groups(request.user)
             if groups:
                 group_ids = [g.id for g in groups]

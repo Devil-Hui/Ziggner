@@ -15,6 +15,7 @@ from django.db import transaction
 from utils.api_base_view import BaseApiView
 from utils.response_codes import Messages
 from ..models import SPU, SPUStatus, SKU
+from apps.rbac.scopes import is_global_scope
 from apps.rbac.permissions import HasPerm
 from apps.rbac.services import has_role, has_perm
 from apps.rbac.constants import Role
@@ -118,8 +119,8 @@ class SPUAdminBatchView(BaseApiView):
         if not spus.exists():
             return Response({'detail': Messages.SPU_NOT_FOUND}, status=status.HTTP_404_NOT_FOUND)
 
-        # 权限检查：非超管只能操作本组 SPU
-        if not has_role(request.user, Role.SUPERADMIN.value):
+        # 权限检查：全局范围角色之外只能操作本组 SPU
+        if not is_global_scope(request.user):
             for spu in spus:
                 if not can_operate_spu(request.user, spu):
                     return Response({'detail': Messages.ADMIN_SPU_NOT_IN_GROUP}, status=status.HTTP_403_FORBIDDEN)

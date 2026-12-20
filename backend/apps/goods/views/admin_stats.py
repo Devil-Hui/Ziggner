@@ -2,8 +2,8 @@ from rest_framework.response import Response
 from drf_spectacular.utils import extend_schema, OpenApiResponse
 from utils.api_base_view import BaseApiView
 from ..models import SPU, SKU, SPUStatus
+from apps.rbac.scopes import is_global_scope
 from apps.rbac.permissions import HasPerm
-from apps.rbac.services import has_role
 from apps.rbac.constants import Role
 from ..admin_permissions import get_group_managed_category_ids
 
@@ -14,7 +14,7 @@ class AdminStatsView(BaseApiView):
 
     @extend_schema(responses={200: OpenApiResponse(description='List or retrieve')})
     def get(self, request):
-        if has_role(request.user, Role.SUPERADMIN.value):
+        if is_global_scope(request.user):
             spu_qs = SPU.objects.filter(deleted_at__isnull=True)
         else:
             category_ids = get_group_managed_category_ids(request.user)

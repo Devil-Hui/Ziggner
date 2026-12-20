@@ -9,6 +9,7 @@ from drf_spectacular.utils import extend_schema, OpenApiResponse, OpenApiTypes
 from utils.api_base_view import BaseApiView
 from utils.response_codes import Messages
 from ..models import Category, CategoryStatus, GoodsAuditLog, SPU
+from apps.rbac.scopes import is_global_scope
 from apps.rbac.permissions import HasPerm
 from apps.rbac.services import has_role
 from apps.rbac.constants import Role
@@ -40,8 +41,8 @@ class CategoryAdminCreateView(BaseApiView):
             except Category.DoesNotExist:
                 return Response({'detail': 'Parent category not found.'}, status=status.HTTP_404_NOT_FOUND)
 
-        # 权限检查：非超管需要验证父分类在管辖范围内
-        if not has_role(request.user, Role.SUPERADMIN.value):
+        # 权限检查：全局范围角色之外需验证父分类在管辖范围内
+        if not is_global_scope(request.user):
             managed_ids = get_group_managed_category_ids(request.user)
             if parent_id and parent_id not in managed_ids:
                 return Response({'detail': Messages.PERMISSION_DENIED}, status=status.HTTP_403_FORBIDDEN)
@@ -90,7 +91,7 @@ class CategoryAdminUpdateView(BaseApiView):
             return Response({'detail': 'Category not found.'}, status=status.HTTP_404_NOT_FOUND)
 
         # 权限检查
-        if not has_role(request.user, Role.SUPERADMIN.value):
+        if not is_global_scope(request.user):
             managed_ids = get_group_managed_category_ids(request.user)
             if category_id not in managed_ids:
                 return Response({'detail': Messages.PERMISSION_DENIED}, status=status.HTTP_403_FORBIDDEN)
@@ -143,7 +144,7 @@ class CategoryAdminSubtreeView(BaseApiView):
 
     @extend_schema(responses={200: OpenApiResponse(description='Nested category tree of managed groups')})
     def get(self, request):
-        if has_role(request.user, Role.SUPERADMIN.value):
+        if is_global_scope(request.user):
             cats = list(Category.objects.filter(is_active=True).select_related('parent'))
             return Response(GoodsCacheService._build_category_tree(cats))
 

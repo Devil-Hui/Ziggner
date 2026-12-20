@@ -7,6 +7,7 @@ from drf_spectacular.utils import extend_schema, OpenApiResponse, OpenApiTypes
 from utils.api_base_view import BaseApiView
 from utils.response_codes import Messages
 from ..models import AdminGroup, AdminGroupMember
+from apps.rbac.scopes import is_global_scope
 from apps.rbac.permissions import HasPerm
 from apps.rbac.services import has_role
 from apps.rbac.constants import Role
@@ -82,7 +83,7 @@ class AdminGroupListView(BaseApiView):
     @extend_schema(responses={200: OpenApiResponse(description='List of admin groups (scoped)')})
     def get(self, request):
         groups = AdminGroup.objects.filter(is_active=True)
-        if not has_role(request.user, Role.SUPERADMIN.value):
+        if not is_global_scope(request.user):
             groups = groups.filter(members__user=request.user, members__status=AdminGroupMember.Status.ACTIVE)
         groups = groups.distinct().annotate(
             member_count=Count('members', filter=Q(members__status=1))

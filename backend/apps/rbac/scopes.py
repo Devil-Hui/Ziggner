@@ -55,7 +55,12 @@ class UserScope:
 
 
 def is_global_scope(user) -> bool:
-    """是否拥有全局数据范围（superadmin / ops）。"""
+    """是否拥有全局数据范围（superadmin / ops）。
+
+    单一真源：所有域的"看不看得到全部数据"判定都必须走这里，
+    不得各自写 has_role(user, SUPERADMIN) —— 那会让 ops（全局只读审计）
+    在部分域被当成组员（实测：ops 读商品列表 total=0，而订单域放行 all）。
+    """
     return has_role(user, Role.SUPERADMIN.value) or has_role(user, Role.OPS.value)
 
 
@@ -65,7 +70,8 @@ def get_user_scope(user, *, category_field: str | None = None) -> UserScope:
     category_field 仅为向前兼容（resource 键），当前解析只依赖用户角色与管辖分类。
     """
     if not getattr(user, 'is_authenticated', False):
-        return UserScope(scope='all')
+        # 未认证 → 无任何数据可见（fail-closed），不得返回 scope='all'
+        return UserScope(scope='group', managed_category_ids=frozenset())
 
     if is_global_scope(user):
         return UserScope(scope='all')
